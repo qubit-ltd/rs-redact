@@ -709,7 +709,7 @@ dependencies = [
  "proptest",
  "qubit-budget",
  "qubit-json",
- "qubit-redact-derive 0.10.2 (registry+https://github.com/rust-lang/crates.io-index)",
+ "qubit-redact-derive",
  "serde",
  "serde_json",
  "serde_test",
@@ -725,18 +725,6 @@ dependencies = [
  "proc-macro-crate",
  "proc-macro2",
  "qubit-redact",
- "quote",
- "syn 3.0.10",
-]
-
-[[package]]
-name = "qubit-redact-derive"
-version = "0.10.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d18ca38b9c9a86747dbf059f97954d1c463a0bdc5e5371d676ba7b9a4377cdf3"
-dependencies = [
- "proc-macro-crate",
- "proc-macro2",
  "quote",
  "syn 3.0.10",
 ]

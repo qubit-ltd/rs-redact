@@ -102,9 +102,14 @@ def assert_derive_requirement(runtime_manifest: Path) -> None:
     requirement = manifest.get("dependencies", {}).get("qubit-redact-derive")
     if isinstance(requirement, dict):
         requirement = requirement.get("version")
-    minor_version = DERIVE_VERSION.rsplit(".", 1)[0]
-    if requirement not in (minor_version, f"^{minor_version}"):
-        raise CheckError(f"runtime derive requirement must target minor version {minor_version}: {requirement!r}")
+    minor_version, packaged_patch = DERIVE_VERSION.rsplit(".", 1)
+    pattern = r"\^?" + re.escape(minor_version) + r"(?:\.([0-9]+))?"
+    match = re.fullmatch(pattern, requirement) if isinstance(requirement, str) else None
+    if not match or int(match.group(1) or 0) > int(packaged_patch):
+        raise CheckError(
+            f"runtime derive requirement must target minor version {minor_version} "
+            f"and accept packaged derive {DERIVE_VERSION}: {requirement!r}"
+        )
 
 
 def assert_derive_has_no_runtime_release_dependency(derive_manifest: Path) -> None:

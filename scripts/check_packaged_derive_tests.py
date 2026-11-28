@@ -133,7 +133,9 @@ class PackagedDeriveChecks(unittest.TestCase):
                 CHECKER.assert_derive_requirement(manifest)
 
     def test_accepts_minor_scoped_derive_requirement(self):
-        for requirement in ("0.10", "^0.10"):
+        version = CHECKER.DERIVE_VERSION
+        minor = version.rsplit(".", 1)[0]
+        for requirement in (minor, f"^{minor}", version, f"^{version}"):
             with self.subTest(requirement=requirement), tempfile.TemporaryDirectory() as temp:
                 manifest = Path(temp) / "Cargo.toml"
                 manifest.write_text(
@@ -142,14 +144,16 @@ class PackagedDeriveChecks(unittest.TestCase):
                 )
                 CHECKER.assert_derive_requirement(manifest)
 
-    def test_rejects_patch_scoped_derive_requirement(self):
+    def test_rejects_minimum_above_packaged_derive_version(self):
+        minor, patch = CHECKER.DERIVE_VERSION.rsplit(".", 1)
+        future = f"{minor}.{int(patch) + 1}"
         with tempfile.TemporaryDirectory() as temp:
             manifest = Path(temp) / "Cargo.toml"
             manifest.write_text(
                 '[package]\nname = "qubit-redact"\nversion = "0.10.4"\n\n'
-                '[dependencies]\nqubit-redact-derive = "^0.10.2"\n'
+                f'[dependencies]\nqubit-redact-derive = "^{future}"\n'
             )
-            with self.assertRaisesRegex(CHECKER.CheckError, "minor version 0.10"):
+            with self.assertRaisesRegex(CHECKER.CheckError, "and accept packaged derive"):
                 CHECKER.assert_derive_requirement(manifest)
 
     def test_rejects_workspace_metadata_path(self):
