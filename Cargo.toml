@@ -34,7 +34,7 @@ edition = "2024"
 rust-version = "1.94"
 
 [workspace.dependencies]
-qubit-redact-derive = { version = "^0.10", path = "derive" }
+qubit-redact-derive = { version = "^0.10" }
 
 [package.metadata.docs.rs]
 all-features = true
