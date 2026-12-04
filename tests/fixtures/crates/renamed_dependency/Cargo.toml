@@ -9,6 +9,6 @@ publish = false
 [dependencies]
 qubit-redact-derive = { version = "^0.10" }
 redaction-runtime = {
-    package = "qubit-redact", version = "^0.10", path = "../../../../",
+    package = "qubit-redact", version = "^0.10",
     default-features = false,
 }
