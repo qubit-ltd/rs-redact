@@ -248,6 +248,72 @@ fn test_multipart_malformed_framing_remains_invalid() {
     assert!(error.reasons().contains(RedactionReason::InvalidMultipart));
 }
 
+/// Empty and whitespace-only parts are still parsed and rejected when their
+/// required form-data headers are missing.
+#[test]
+fn test_multipart_blank_parts_without_headers_remain_invalid() {
+    let cases = [
+        ("empty part", b"--b\r\n\r\n--b--\r\n".as_slice()),
+        (
+            "whitespace-only part",
+            b"--b\r\n \t\r\n--b--\r\n".as_slice(),
+        ),
+    ];
+    let redactor = Redactor::standard();
+    let content_type = Some(&HeaderValue::from_static("multipart/form-data; boundary=b"));
+
+    for (case, body) in cases {
+        let error = redactor
+            .inspect_http_body(BodyCapture::complete(body), content_type)
+            .expect_err("a blank part without headers must be inconclusive");
+        assert!(
+            error.reasons().contains(RedactionReason::InvalidMultipart),
+            "{case} inspection must report invalid multipart"
+        );
+
+        let output = redactor.redact_http_body(BodyCapture::complete(body), content_type);
+        assert!(
+            output
+                .summary()
+                .reasons()
+                .contains(RedactionReason::InvalidMultipart),
+            "{case} rendering must report invalid multipart"
+        );
+        assert_eq!(output.text().as_str(), "<redacted: multipart body>");
+    }
+}
+
+/// Empty values with valid headers and a closing-only body stay valid.
+#[test]
+fn test_multipart_empty_form_value_and_closing_only_container_are_valid() {
+    let redactor = Redactor::standard();
+    let content_type = Some(&HeaderValue::from_static("multipart/form-data; boundary=b"));
+    let empty_value = b"--b\r\nContent-Disposition: form-data; name=note\r\n\r\n\r\n--b--\r\n";
+    let _inspection = redactor
+        .inspect_http_body(BodyCapture::complete(empty_value), content_type)
+        .expect("a valid empty form value must be inspectable");
+    let output = redactor.redact_http_body(BodyCapture::complete(empty_value), content_type);
+    assert!(
+        !output
+            .summary()
+            .reasons()
+            .contains(RedactionReason::InvalidMultipart)
+    );
+    assert!(output.text().as_str().contains("note="));
+
+    let closing_only = b"--b--\r\n";
+    redactor
+        .inspect_http_body(BodyCapture::complete(closing_only), content_type)
+        .expect("a closing-boundary-only container must be valid");
+    let output = redactor.redact_http_body(BodyCapture::complete(closing_only), content_type);
+    assert!(
+        !output
+            .summary()
+            .reasons()
+            .contains(RedactionReason::InvalidMultipart)
+    );
+}
+
 /// A tiny output budget keeps opaque masks within the transaction limit and
 /// reports the incomplete rendering.
 #[test]

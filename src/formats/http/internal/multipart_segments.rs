@@ -7,7 +7,8 @@
 // =============================================================================
 //! Constant-state traversal of strict multipart framing.
 
-/// Iterates non-blank multipart segments borrowed from a validated body.
+/// Iterates opened multipart segments borrowed from a validated body,
+/// including empty and whitespace-only segments.
 ///
 /// Construction scans the complete framing, including the closing delimiter
 /// and whitespace-only epilogue, before resetting the cursor for replay.
@@ -104,11 +105,12 @@ impl<'a> Iterator for MultipartSegments<'a> {
     /// Segment bytes borrowed for the lifetime of the original body.
     type Item = &'a [u8];
 
-    /// Returns the next non-whitespace segment as a slice of the source body.
+    /// Returns the next segment as a slice of the source body, including an
+    /// empty or whitespace-only segment opened by a delimiter.
     ///
     /// # Returns
     ///
-    /// `Some` contains the next non-blank segment; `None` marks exhaustion.
+    /// `Some` contains the next opened segment; `None` marks exhaustion.
     /// A malformed closing epilogue terminates iteration with `None`; the
     /// constructor's full validation pass normally detects it before replay.
     fn next(&mut self) -> Option<Self::Item> {
@@ -135,7 +137,7 @@ impl<'a> Iterator for MultipartSegments<'a> {
             } else {
                 self.segment_start = Some(next);
             }
-            if let Some(part) = part.filter(|part| !part.iter().all(u8::is_ascii_whitespace)) {
+            if let Some(part) = part {
                 return Some(part);
             }
             if closing {
@@ -205,8 +207,8 @@ mod tests {
         let segments = MultipartSegments::new(multiple, "b").expect("framing should be valid");
         assert_eq!(
             segments.collect::<Vec<_>>(),
-            [b"first".as_slice(), b"second"],
-            "blank segments must be skipped without changing payloads"
+            [b"first".as_slice(), b" \t", b"second"],
+            "opened whitespace segments must be yielded without changing payloads"
         );
 
         let empty = MultipartSegments::new(b"--b--\r\n", "b").expect("empty multipart is valid");
