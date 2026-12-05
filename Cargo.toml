@@ -36,6 +36,10 @@ rust-version = "1.94"
 [workspace.dependencies]
 qubit-redact-derive = { version = "^0.10", path = "derive" }
 
+[workspace.metadata.rs-infra.path-dependencies."../rs-json"]
+git = "https://github.com/qubit-ltd/rs-json.git"
+branch = "dev-starfish"
+
 [package.metadata.docs.rs]
 all-features = true
 
