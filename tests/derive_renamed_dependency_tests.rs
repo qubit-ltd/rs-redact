@@ -18,13 +18,10 @@ mod support;
 fn test_renamed_runtime_dependency_compiles() {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let manifest = manifest_dir.join("tests/fixtures/crates/renamed_dependency/Cargo.toml");
-    let target_dir = manifest_dir.join("target/renamed-dependency-fixture");
     let cargo = env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
     let output = support::isolated_cargo::command(&cargo)
         .args(["check", "--locked", "--manifest-path"])
         .arg(manifest)
-        .arg("--target-dir")
-        .arg(target_dir)
         .output()
         .expect("the isolated cargo check starts");
     let stderr = String::from_utf8_lossy(&output.stderr);
@@ -37,13 +34,10 @@ fn test_renamed_runtime_dependency_compiles() {
 fn test_keyword_runtime_dependency_runs() {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let manifest = manifest_dir.join("tests/fixtures/crates/keyword_dependency/Cargo.toml");
-    let target_dir = manifest_dir.join("target/keyword-dependency-fixture");
     let cargo = env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
     let output = support::isolated_cargo::command(&cargo)
         .args(["run", "--locked", "--manifest-path"])
         .arg(manifest)
-        .arg("--target-dir")
-        .arg(target_dir)
         .output()
         .expect("the isolated cargo run starts");
     assert!(

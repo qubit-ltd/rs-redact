@@ -593,12 +593,14 @@ that only need `serde`. Direct Serde retains the separate `max_serde_payload_byt
 budget introduced after 0.6; `max_output_bytes` limits final text and `to_json()` encoding.
 Text failure markers and reasons follow actual admission and output rejection.
 
-The derive crate uses a path-only development dependency on the workspace runtime
-for executable rustdoc examples. Cargo omits that local dependency from the published
-manifest, preserving the publication order (derive, then runtime) without a registry
-dependency cycle. The package regression builds both normalized archives, patches a
-temporary consumer only to those extracted archives, and runs skip, keyed_by, and
-recursive projection regressions. This verifies archive contents, not registry resolution.
+The runtime and derive packages use same-repository path dependencies during development,
+with their existing version requirements retained for publication. This binds root,
+derive doctest, fuzz, and consumer fixture builds to the checked out candidate sources.
+Cargo removes path overrides when normalizing published manifests, preserving the
+publication order (derive, then runtime) without a registry dependency cycle. The package
+regression builds both normalized archives, patches a temporary consumer only to those
+extracted archives, and runs skip, keyed_by, and recursive projection regressions. This
+verifies archive contents, not registry resolution.
 Publish derive 0.10 first, repeat the consumer regression without a derive patch against
 the registry, then publish runtime 0.10. `cargo publish --workspace --dry-run --all-features`
 also verifies both normalized packages without uploading them.

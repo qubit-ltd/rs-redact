@@ -19,13 +19,10 @@ mod support;
 fn test_missing_direct_serde_dependency_compiles() {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let manifest = manifest_dir.join("tests/fixtures/crates/serde_missing/Cargo.toml");
-    let target_dir = manifest_dir.join("target/serde-missing-fixture");
     let cargo = env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
     let output = support::isolated_cargo::command(&cargo)
         .args(["check", "--locked", "--manifest-path"])
         .arg(&manifest)
-        .arg("--target-dir")
-        .arg(target_dir)
         .output()
         .expect("the isolated cargo check starts");
     assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
@@ -36,13 +33,10 @@ fn test_missing_direct_serde_dependency_compiles() {
 fn test_renamed_serde_dependency_compiles() {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let manifest = manifest_dir.join("tests/fixtures/crates/serde_renamed/Cargo.toml");
-    let target_dir = manifest_dir.join("target/serde-renamed-fixture");
     let cargo = env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
     let output = support::isolated_cargo::command(&cargo)
         .args(["check", "--locked", "--manifest-path"])
         .arg(&manifest)
-        .arg("--target-dir")
-        .arg(target_dir)
         .output()
         .expect("the isolated cargo check starts");
 
