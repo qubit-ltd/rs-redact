@@ -206,6 +206,8 @@ def run_examples(root, runner=None):
     with tempfile.TemporaryDirectory(prefix="rs-redact-doc-examples-") as directory:
         workspace = Path(directory)
         validated_cargo = {}
+        env = os.environ.copy()
+        env.setdefault("CARGO_TARGET_DIR", str(workspace / "target"))
         for ordinal, example in enumerate(examples):
             location = f'{example["path"].relative_to(root)}:{example["line"]}'
             try:
@@ -225,7 +227,6 @@ def run_examples(root, runner=None):
                 shutil.copyfile(root / "Cargo.lock", consumer / "Cargo.lock")
                 code = example["code"] if example["kind"] == "run" else "fn main() {}\n"
                 (consumer / "src/main.rs").write_text(code, encoding="utf-8")
-                env = os.environ.copy()
                 invoke = runner or subprocess.run
                 completed = invoke(
                     cargo_run_command(), cwd=consumer, env=env,

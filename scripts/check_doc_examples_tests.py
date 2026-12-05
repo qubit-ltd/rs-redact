@@ -264,7 +264,11 @@ class ExampleContractTests(unittest.TestCase):
             old_documents = MODULE.DOCUMENTS
             MODULE.DOCUMENTS = tuple(docs)
             captured = []
-            target_directory = "/assigned/cargo/target"
+            caller_target = root / "caller-target"
+            caller_target.mkdir()
+            marker = caller_target / "caller-owned"
+            marker.write_text("keep", encoding="utf-8")
+            target_directory = str(caller_target)
 
             def fake_runner(command, **kwargs):
                 manifest = (Path(kwargs["cwd"]) / "Cargo.toml").read_text(encoding="utf-8")
@@ -287,7 +291,51 @@ class ExampleContractTests(unittest.TestCase):
                 "version": "1", "features": ["derive"], "default-features": False,
             })
             self.assertEqual([env_target for _, env_target in captured], [target_directory] * 2)
+            self.assertEqual(marker.read_text(encoding="utf-8"), "keep")
+            self.assertTrue(caller_target.is_dir())
             self.assertIn("document config", output.getvalue())
+
+    def test_run_examples_shares_temporary_target_when_environment_has_none(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "Cargo.toml").write_text('[package]\nversion = "0.8.1"\n', encoding="utf-8")
+            (root / "Cargo.lock").write_text("version = 4\n", encoding="utf-8")
+            (root / "guide.md").write_text(
+                '<!-- redact-example: kind=run features=none -->\n```rust\nfn main() {}\n```\n'
+                '<!-- redact-example: kind=run features=none -->\n```rust\nfn main() {}\n```\n',
+                encoding="utf-8",
+            )
+            self.add_valid_derive_links(root)
+            old_documents = MODULE.DOCUMENTS
+            MODULE.DOCUMENTS = ("guide.md",)
+            captured = []
+
+            def fake_runner(command, **kwargs):
+                captured.append((Path(kwargs["cwd"]), kwargs["env"].get("CARGO_TARGET_DIR")))
+                return subprocess.CompletedProcess(command, 0, "")
+
+            try:
+                with mock.patch.object(MODULE.shutil, "which", return_value="cargo"), \
+                     mock.patch.dict(MODULE.os.environ, {}, clear=True), \
+                     contextlib.redirect_stdout(io.StringIO()):
+                    MODULE.run_examples(root, runner=fake_runner)
+            finally:
+                MODULE.DOCUMENTS = old_documents
+
+            self.assertEqual(len(captured), 2)
+            cwd_values = [cwd for cwd, _ in captured]
+            self.assertEqual(len(set(cwd_values)), 2)
+            target_values = [target for _, target in captured]
+            self.assertIsNotNone(target_values[0])
+            self.assertEqual(target_values[0], target_values[1])
+            shared_target = Path(target_values[0])
+            self.assertTrue(shared_target.is_absolute())
+            workspace = cwd_values[0].parent
+            self.assertEqual(cwd_values[1].parent, workspace)
+            self.assertEqual(shared_target, workspace / "target")
+            self.assertTrue(shared_target.is_relative_to(workspace))
+            self.assertFalse(workspace.exists())
+            self.assertFalse(shared_target.exists())
 
     def test_unmatched_run_uses_explicit_runner_fixture(self):
         manifest = MODULE.consumer_manifest(Path("/checkout"), ["serde"])
