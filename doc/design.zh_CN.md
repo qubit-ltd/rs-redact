@@ -453,8 +453,9 @@ feature 启用，不再随仅需结构化序列化的 `serde` 消费者一同引
 引入的独立 `max_serde_payload_bytes` 预算；`max_output_bytes` 限制最终文本和 `to_json()`
 编码。文本失败标记与原因按真实准入及输出拒绝生成。
 
-derive crate 通过仅含 path 的开发依赖引用 workspace runtime，以执行 rustdoc 示例。
-Cargo 从发布清单移除这条本地依赖，保持先 derive、后 runtime 的发布顺序，不产生 registry
+开发期间，runtime 和 derive 包通过同仓库路径依赖相连，并保留现有版本约束供发布清单使用。
+根包、derive doctest、fuzz 和 consumer fixture 因而都绑定到当前检出的候选源码。Cargo
+规范化发布清单时会移除本地路径覆盖，保持先 derive、后 runtime 的发布顺序，且不产生 registry
 依赖环。包回归会构建两个规范化 archive，并让临时 consumer 仅 patch 到解包 archive，运行
 skip、keyed_by 和递归投影回归；这能验证 archive 内容，不代表 registry 解析已验证。先发布
 derive 0.10，再移除 derive patch、针对 registry 重跑 consumer 回归，最后发布 runtime 0.10。

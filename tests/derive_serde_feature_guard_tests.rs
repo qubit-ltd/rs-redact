@@ -19,13 +19,10 @@ mod support;
 fn test_serde_feature_guard_is_single_and_targeted() {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let manifest = manifest_dir.join("tests/fixtures/crates/serde_disabled/Cargo.toml");
-    let target_dir = manifest_dir.join("target/serde-disabled-fixture");
     let cargo = env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
     let output = support::isolated_cargo::command(&cargo)
         .args(["check", "--locked", "--manifest-path"])
         .arg(&manifest)
-        .arg("--target-dir")
-        .arg(target_dir)
         .output()
         .expect("the isolated cargo check starts");
     let stderr = String::from_utf8_lossy(&output.stderr);
