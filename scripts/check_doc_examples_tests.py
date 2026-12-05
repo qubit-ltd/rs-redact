@@ -264,23 +264,29 @@ class ExampleContractTests(unittest.TestCase):
             old_documents = MODULE.DOCUMENTS
             MODULE.DOCUMENTS = tuple(docs)
             captured = []
+            target_directory = "/assigned/cargo/target"
 
             def fake_runner(command, **kwargs):
                 manifest = (Path(kwargs["cwd"]) / "Cargo.toml").read_text(encoding="utf-8")
-                captured.append(__import__("tomllib").loads(manifest)["dependencies"])
+                captured.append((
+                    __import__("tomllib").loads(manifest)["dependencies"],
+                    kwargs["env"]["CARGO_TARGET_DIR"],
+                ))
                 return subprocess.CompletedProcess(command, 0, "")
 
             try:
                 output = io.StringIO()
-                with contextlib.redirect_stdout(output):
-                    MODULE.run_examples(root, runner=fake_runner)
+                with mock.patch.dict(MODULE.os.environ, {"CARGO_TARGET_DIR": target_directory}):
+                    with contextlib.redirect_stdout(output):
+                        MODULE.run_examples(root, runner=fake_runner)
             finally:
                 MODULE.DOCUMENTS = old_documents
             self.assertEqual(len(captured), 2)
-            self.assertFalse(captured[1]["qubit-redact"]["default-features"])
-            self.assertEqual(captured[1]["serde"], {
+            self.assertFalse(captured[1][0]["qubit-redact"]["default-features"])
+            self.assertEqual(captured[1][0]["serde"], {
                 "version": "1", "features": ["derive"], "default-features": False,
             })
+            self.assertEqual([env_target for _, env_target in captured], [target_directory] * 2)
             self.assertIn("document config", output.getvalue())
 
     def test_unmatched_run_uses_explicit_runner_fixture(self):

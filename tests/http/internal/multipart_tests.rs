@@ -254,10 +254,7 @@ fn test_multipart_malformed_framing_remains_invalid() {
 fn test_multipart_blank_parts_without_headers_remain_invalid() {
     let cases = [
         ("empty part", b"--b\r\n\r\n--b--\r\n".as_slice()),
-        (
-            "whitespace-only part",
-            b"--b\r\n \t\r\n--b--\r\n".as_slice(),
-        ),
+        ("whitespace-only part", b"--b\r\n \t\r\n--b--\r\n".as_slice()),
     ];
     let redactor = Redactor::standard();
     let content_type = Some(&HeaderValue::from_static("multipart/form-data; boundary=b"));
@@ -273,10 +270,7 @@ fn test_multipart_blank_parts_without_headers_remain_invalid() {
 
         let output = redactor.redact_http_body(BodyCapture::complete(body), content_type);
         assert!(
-            output
-                .summary()
-                .reasons()
-                .contains(RedactionReason::InvalidMultipart),
+            output.summary().reasons().contains(RedactionReason::InvalidMultipart),
             "{case} rendering must report invalid multipart"
         );
         assert_eq!(output.text().as_str(), "<redacted: multipart body>");
@@ -293,12 +287,7 @@ fn test_multipart_empty_form_value_and_closing_only_container_are_valid() {
         .inspect_http_body(BodyCapture::complete(empty_value), content_type)
         .expect("a valid empty form value must be inspectable");
     let output = redactor.redact_http_body(BodyCapture::complete(empty_value), content_type);
-    assert!(
-        !output
-            .summary()
-            .reasons()
-            .contains(RedactionReason::InvalidMultipart)
-    );
+    assert!(!output.summary().reasons().contains(RedactionReason::InvalidMultipart));
     assert!(output.text().as_str().contains("note="));
 
     let closing_only = b"--b--\r\n";
@@ -306,12 +295,7 @@ fn test_multipart_empty_form_value_and_closing_only_container_are_valid() {
         .inspect_http_body(BodyCapture::complete(closing_only), content_type)
         .expect("a closing-boundary-only container must be valid");
     let output = redactor.redact_http_body(BodyCapture::complete(closing_only), content_type);
-    assert!(
-        !output
-            .summary()
-            .reasons()
-            .contains(RedactionReason::InvalidMultipart)
-    );
+    assert!(!output.summary().reasons().contains(RedactionReason::InvalidMultipart));
 }
 
 /// A tiny output budget keeps opaque masks within the transaction limit and

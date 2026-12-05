@@ -226,7 +226,6 @@ def run_examples(root, runner=None):
                 code = example["code"] if example["kind"] == "run" else "fn main() {}\n"
                 (consumer / "src/main.rs").write_text(code, encoding="utf-8")
                 env = os.environ.copy()
-                env["CARGO_TARGET_DIR"] = str(workspace / "target")
                 invoke = runner or subprocess.run
                 completed = invoke(
                     cargo_run_command(), cwd=consumer, env=env,
