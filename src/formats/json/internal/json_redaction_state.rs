@@ -11,7 +11,7 @@ use std::cell::Cell;
 
 use serde_json::Value;
 
-#[cfg(any(feature = "http", test))]
+#[cfg(feature = "http")]
 use super::JsonRedactionOutcome;
 use super::JsonUnkeyedValuePolicy;
 use super::RedactedValue;
@@ -134,7 +134,7 @@ impl<'policy, 'marker> JsonRedactionState<'policy, 'marker> {
     /// construction if no traversal has started. Reading it does not reset it.
     #[must_use]
     #[inline]
-    #[cfg(any(feature = "http", test))]
+    #[cfg(feature = "http")]
     pub(crate) fn outcome(&self) -> JsonRedactionOutcome {
         JsonRedactionOutcome::Complete {
             passed_unkeyed: self.passed_unkeyed.get(),

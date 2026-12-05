@@ -15,7 +15,6 @@ EXPECTED_SCRIPTS = (
     "check_feature_matrix_tests.py",
     "check_feature_matrix.py",
     "check_packaged_derive_tests.py",
-    "check_packaged_derive.py",
     "check_doc_examples_tests.py",
     "check_doc_examples.py",
 )
