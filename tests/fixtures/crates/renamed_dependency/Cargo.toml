@@ -7,7 +7,7 @@ publish = false
 [workspace]
 
 [dependencies]
-qubit-redact-derive = { version = "^0.11" }
+qubit-redact-derive = { version = "^0.11", path = "../../../../derive" }
 redaction-runtime = {
     package = "qubit-redact", version = "^0.11", path = "../../../../",
     default-features = false,

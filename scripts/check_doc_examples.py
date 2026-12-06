@@ -26,6 +26,24 @@ DERIVE_LINK = re.compile(r"\[[^\]]*\]\((https://github\.com/qubit-ltd/rs-redact/
 DERIVE_GUIDE_PATH = re.compile(r"(?:^|/)derive/README(?:\.zh_CN)?\.md(?:[?#].*)?$")
 
 
+def package_version(manifest_path):
+    """Read a package version, resolving Cargo workspace inheritance."""
+    package = tomllib.loads(manifest_path.read_text(encoding="utf-8"))["package"]
+    version = package["version"]
+    if isinstance(version, dict) and version.get("workspace") is True:
+        for parent in manifest_path.resolve().parents:
+            workspace_manifest = parent / "Cargo.toml"
+            if workspace_manifest.is_file():
+                workspace = tomllib.loads(workspace_manifest.read_text(encoding="utf-8"))
+                inherited = workspace.get("workspace", {}).get("package", {}).get("version")
+                if isinstance(inherited, str):
+                    return inherited
+        raise ValueError(f"{manifest_path}: inherited package version has no workspace version")
+    if not isinstance(version, str):
+        raise ValueError(f"{manifest_path}: package version must be a string")
+    return version
+
+
 def validate_derive_guide_links(root, version):
     """Require each root README's derive guide links to match its release and language."""
     for filename, guide in (("README.md", "README.md"), ("README.zh_CN.md", "README.zh_CN.md")):
@@ -104,7 +122,8 @@ def cargo_dependency(example, version):
         dependency = {"version": dependency}
     if not isinstance(dependency, dict):
         raise ValueError("Cargo example requires [dependencies].qubit-redact")
-    expected = {version, ".".join(version.split(".")[:2])}
+    minor = ".".join(version.split(".")[:2])
+    expected = {version, minor, f"^{version}", f"^{minor}"}
     if dependency.get("version") not in expected:
         raise ValueError(f"Cargo example version must describe {version}")
     features = dependency.get("features", [])
@@ -198,8 +217,8 @@ def run_examples(root, runner=None):
     """Compile and run every language variant without relying on repository cwd."""
     if shutil.which("cargo") is None:
         raise ValueError("cargo is required to verify documentation examples")
-    package = tomllib.loads((root / "Cargo.toml").read_text(encoding="utf-8"))
-    validate_derive_guide_links(root, package["package"]["version"])
+    version = package_version(root / "Cargo.toml")
+    validate_derive_guide_links(root, version)
     examples = [example for name in DOCUMENTS for example in extract(root / name)]
     if not examples:
         raise ValueError("no executable documentation examples found")
@@ -212,7 +231,7 @@ def run_examples(root, runner=None):
             location = f'{example["path"].relative_to(root)}:{example["line"]}'
             try:
                 if example["kind"] == "cargo":
-                    cargo_dependency(example, package["package"]["version"])
+                    cargo_dependency(example, version)
                     validated_cargo[id(example)] = example
                 consumer = workspace / f"example-{ordinal}"
                 (consumer / "src").mkdir(parents=True)

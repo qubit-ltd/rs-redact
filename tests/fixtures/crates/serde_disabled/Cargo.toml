@@ -10,5 +10,5 @@ publish = false
 qubit-redact = { version = "^0.11", path = "../../../../",
     default-features = false,
 }
-qubit-redact-derive = { version = "^0.11" }
+qubit-redact-derive = { version = "^0.11", path = "../../../../derive" }
 serde = "1"

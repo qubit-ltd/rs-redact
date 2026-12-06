@@ -63,7 +63,7 @@ class ExampleContractTests(unittest.TestCase):
                     f"[guide](https://github.com/qubit-ltd/rs-redact/blob/{target}/derive/README.md)\n"
                 )
                 try:
-                    with self.assertRaisesRegex(ValueError, r"README\.md:1.*expected.*v0\.10"):
+                    with self.assertRaisesRegex(ValueError, r"README\.md:1.*expected.*v0\.11"):
                         MODULE.validate_derive_guide_links(root, "0.11.0")
                 finally:
                     directory.cleanup()
@@ -396,17 +396,17 @@ class ExampleContractTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             repo = Path(__file__).resolve().parents[1]
-            package = __import__("tomllib").loads((repo / "Cargo.toml").read_text(encoding="utf-8"))
+            version = MODULE.package_version(repo / "Cargo.toml")
             (root / "Cargo.toml").write_text((repo / "Cargo.toml").read_text(encoding="utf-8"), encoding="utf-8")
             (root / "Cargo.lock").write_text((repo / "Cargo.lock").read_text(encoding="utf-8"), encoding="utf-8")
             (root / "guide.md").write_text(
                 '<!-- redact-example: kind=cargo features=serde -->\n```toml\n'
-                '[dependencies]\nqubit-redact = { version = "' + package["package"]["version"] + '", features = ["serde"] }\n'
+                '[dependencies]\nqubit-redact = { version = "' + version + '", features = ["serde"] }\n'
                 'serde = { version = "1", features = ["no-such-feature-rs-redact-fixture"] }\n```\n'
                 '<!-- redact-example: kind=run features=serde -->\n```rust\nfn main() {}\n```\n',
                 encoding="utf-8",
             )
-            self.add_valid_derive_links(root, package["package"]["version"])
+            self.add_valid_derive_links(root, version)
             old_documents = MODULE.DOCUMENTS
             MODULE.DOCUMENTS = ("guide.md",)
             try:

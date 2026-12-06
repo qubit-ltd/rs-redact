@@ -22,6 +22,20 @@ class PackagedDeriveChecks(unittest.TestCase):
         "doc/user_guide.zh_CN.md": "zh",
     }
 
+    def test_package_version_resolves_workspace_inheritance(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "Cargo.toml").write_text(
+                '[workspace.package]\nversion = "1.2.3"\n', encoding="utf-8"
+            )
+            member = root / "member"
+            member.mkdir()
+            manifest = member / "Cargo.toml"
+            manifest.write_text(
+                '[package]\nname = "member"\nversion.workspace = true\n', encoding="utf-8"
+            )
+            self.assertEqual(CHECKER.package_version(manifest), "1.2.3")
+
     def _documentation_fixture(self, root, *, english=True, chinese=True):
         tag = CHECKER.DERIVE_DOC_TAG
         english_target = f"https://github.com/qubit-ltd/rs-redact/blob/{tag}/derive/README.md"

@@ -15,7 +15,21 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def package_version(manifest: Path) -> str:
-    return tomllib.loads(manifest.read_text(encoding="utf-8"))["package"]["version"]
+    package = tomllib.loads(manifest.read_text(encoding="utf-8"))["package"]
+    version = package["version"]
+    if isinstance(version, dict) and version.get("workspace") is True:
+        for parent in manifest.resolve().parents:
+            workspace_manifest = parent / "Cargo.toml"
+            if not workspace_manifest.is_file():
+                continue
+            workspace = tomllib.loads(workspace_manifest.read_text(encoding="utf-8"))
+            workspace_version = workspace.get("workspace", {}).get("package", {}).get("version")
+            if isinstance(workspace_version, str):
+                return workspace_version
+        raise CheckError(f"{manifest}: package.version inherits from a workspace without a string version")
+    if not isinstance(version, str):
+        raise CheckError(f"{manifest}: package.version must be a string or workspace inheritance")
+    return version
 
 
 RUNTIME_VERSION = package_version(ROOT / "Cargo.toml")
