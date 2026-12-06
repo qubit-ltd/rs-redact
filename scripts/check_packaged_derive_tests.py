@@ -128,7 +128,7 @@ class PackagedDeriveChecks(unittest.TestCase):
     def test_rejects_old_normalized_dependency(self):
         with tempfile.TemporaryDirectory() as temp:
             manifest = Path(temp) / "Cargo.toml"
-            manifest.write_text('[package]\nname = "qubit-redact"\nversion = "0.10.0"\n\n[dependencies]\nqubit-redact-derive = "^0.8.1"\n')
+            manifest.write_text('[package]\nname = "qubit-redact"\nversion = "0.11.0"\n\n[dependencies]\nqubit-redact-derive = "^0.8.1"\n')
             with self.assertRaises(CHECKER.CheckError):
                 CHECKER.assert_derive_requirement(manifest)
 
@@ -139,7 +139,7 @@ class PackagedDeriveChecks(unittest.TestCase):
             with self.subTest(requirement=requirement), tempfile.TemporaryDirectory() as temp:
                 manifest = Path(temp) / "Cargo.toml"
                 manifest.write_text(
-                    '[package]\nname = "qubit-redact"\nversion = "0.10.4"\n\n'
+                    '[package]\nname = "qubit-redact"\nversion = "0.11.0"\n\n'
                     f'[dependencies]\nqubit-redact-derive = "{requirement}"\n'
                 )
                 CHECKER.assert_derive_requirement(manifest)
@@ -150,7 +150,7 @@ class PackagedDeriveChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             manifest = Path(temp) / "Cargo.toml"
             manifest.write_text(
-                '[package]\nname = "qubit-redact"\nversion = "0.10.4"\n\n'
+                '[package]\nname = "qubit-redact"\nversion = "0.11.0"\n\n'
                 f'[dependencies]\nqubit-redact-derive = "^{future}"\n'
             )
             with self.assertRaisesRegex(CHECKER.CheckError, "and accept packaged derive"):

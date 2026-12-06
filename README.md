@@ -23,7 +23,7 @@ optional features.
 <!-- redact-example: kind=cargo features=none -->
 ```toml
 [dependencies]
-qubit-redact = "0.10"
+qubit-redact = "^0.11"
 ```
 
 | Feature | Adds |
@@ -40,7 +40,7 @@ Structured domain examples below use derive, Serde, and JSON:
 <!-- redact-example: kind=cargo features=derive,serde,json -->
 ```toml
 [dependencies]
-qubit-redact = { version = "0.10", features = ["derive", "serde", "json"] }
+qubit-redact = { version = "^0.11", features = ["derive", "serde", "json"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ```
@@ -69,7 +69,7 @@ unchanged; only the rendered diagnostic text is redacted.
 <!-- redact-example: kind=cargo features=json -->
 ```toml
 [dependencies]
-qubit-redact = { version = "0.10", features = ["json"] }
+qubit-redact = { version = "^0.11", features = ["json"] }
 serde_json = "1"
 ```
 
@@ -116,7 +116,7 @@ fn main() {
 }
 ```
 
-See the [derive guide](https://github.com/qubit-ltd/rs-redact/blob/v0.10/derive/README.md) for attribute and type tables. Custom field rules,
+See the [derive guide](https://github.com/qubit-ltd/rs-redact/blob/v0.11/derive/README.md) for attribute and type tables. Custom field rules,
 HTTP, URI, argv/env, batches, and budgets are covered in the user guide.
 
 ## Choose an Entry Point
@@ -163,7 +163,7 @@ the caller's serializer/writer controls final encoded length. See the guide's bu
 See the [English user guide](doc/user_guide.md) and [Chinese user guide](doc/user_guide.zh_CN.md)
 for feature configuration, complete attribute/type tables, policy precedence, HTTP, and
 batch scenarios. Use [`UriRedactionBoundary`](doc/user_guide.md#use-the-mandatory-uri-boundary)
-when URI admission must retain a confidentiality floor. See also the [derive guide](https://github.com/qubit-ltd/rs-redact/blob/v0.10/derive/README.md)
+when URI admission must retain a confidentiality floor. See also the [derive guide](https://github.com/qubit-ltd/rs-redact/blob/v0.11/derive/README.md)
 and [API docs](https://docs.rs/qubit-redact).
 
 ## Testing

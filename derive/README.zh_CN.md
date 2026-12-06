@@ -17,7 +17,7 @@
 <!-- redact-example: kind=cargo features=derive,serde,json -->
 ```toml
 [dependencies]
-qubit-redact = { version = "0.10", features = ["derive", "serde", "json"] }
+qubit-redact = { version = "^0.11", features = ["derive", "serde", "json"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ```

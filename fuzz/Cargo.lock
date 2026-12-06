@@ -271,9 +271,9 @@ checksum = "47d9d19d1d6efa0109d2f65ff4c85cddd50bd572e5a00127ab10987290bcefae"
 
 [[package]]
 name = "memchr"
-version = "2.8.3"
+version = "2.8.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
+checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 
 [[package]]
 name = "object"
@@ -348,6 +348,8 @@ dependencies = [
 [[package]]
 name = "qubit-json"
 version = "0.13.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "fc2941daab7f808b4ba8e63bd6a168e030df1389607321f5aacb876f4d41f54c"
 dependencies = [
  "qubit-budget",
  "qubit-io",
@@ -359,7 +361,7 @@ dependencies = [
 
 [[package]]
 name = "qubit-redact"
-version = "0.10.6"
+version = "0.11.0"
 dependencies = [
  "fluent-uri",
  "form_urlencoded",
@@ -375,6 +377,8 @@ dependencies = [
 [[package]]
 name = "qubit-redact-derive"
 version = "0.10.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d18ca38b9c9a86747dbf059f97954d1c463a0bdc5e5371d676ba7b9a4377cdf3"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
