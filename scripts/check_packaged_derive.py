@@ -91,17 +91,16 @@ def package_manifest(path: Path, name: str, version: str) -> Path:
     return manifest
 
 
-def iter_dependency_tables(value: object, *, include_dev: bool = True):
+def iter_dependency_tables(value: object):
     if isinstance(value, dict):
-        sections = ("dependencies", "build-dependencies", "dev-dependencies") if include_dev else ("dependencies", "build-dependencies")
-        for section in sections:
+        for section in ("dependencies", "build-dependencies", "dev-dependencies"):
             dependencies = value.get(section)
             if isinstance(dependencies, dict):
                 for name, dependency in dependencies.items():
                     if isinstance(dependency, dict):
                         yield name, dependency
         for child in value.values():
-            yield from iter_dependency_tables(child, include_dev=include_dev)
+            yield from iter_dependency_tables(child)
 
 
 def assert_manifest_location(actual: Path, expected_package_dir: Path) -> None:
@@ -128,7 +127,7 @@ def assert_derive_requirement(runtime_manifest: Path) -> None:
 
 def assert_derive_has_no_runtime_release_dependency(derive_manifest: Path) -> None:
     manifest = tomllib.loads(derive_manifest.read_text(encoding="utf-8"))
-    for name, dependency in iter_dependency_tables(manifest, include_dev=False):
+    for name, dependency in iter_dependency_tables(manifest):
         if name == "qubit-redact" or dependency.get("package") == "qubit-redact":
             raise CheckError("derive archive has a runtime dependency cycle")
 
