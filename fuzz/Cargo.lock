@@ -329,9 +329,9 @@ dependencies = [
 
 [[package]]
 name = "qubit-budget"
-version = "0.10.4"
+version = "0.10.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "560adfab9ea973d61949de25be0b547f9e518ac7f9ceafd2146c67cdb634dc4f"
+checksum = "63c4b01160b2f40c50d82ccb53efeb0b43c5be50ae81c0f8197c799ad3cc2c7f"
 dependencies = [
  "thiserror",
 ]
@@ -347,9 +347,9 @@ dependencies = [
 
 [[package]]
 name = "qubit-json"
-version = "0.13.0"
+version = "0.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fc2941daab7f808b4ba8e63bd6a168e030df1389607321f5aacb876f4d41f54c"
+checksum = "bb6226d43f2f3630760a19e9da8abf3db6f593a798af5f19ef907ebc4b150a4d"
 dependencies = [
  "qubit-budget",
  "qubit-io",
@@ -361,7 +361,7 @@ dependencies = [
 
 [[package]]
 name = "qubit-redact"
-version = "0.11.1"
+version = "0.11.2"
 dependencies = [
  "fluent-uri",
  "form_urlencoded",
@@ -376,7 +376,7 @@ dependencies = [
 
 [[package]]
 name = "qubit-redact-derive"
-version = "0.11.1"
+version = "0.11.2"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
