@@ -1440,11 +1440,6 @@ composer、batch 和 inspection 会话默认不应跨线程共享；每个诊断
 - [derive 说明](https://github.com/qubit-ltd/rs-redact/blob/v0.11/derive/README.zh_CN.md) · [英文用户手册](user_guide.md)
 - [设计文档](design.zh_CN.md) · [English design](design.md)
 
-在仓库根目录运行 `python3 -B scripts/check_doc_examples.py`，可以编译并执行两种语言的 README
-与用户手册中所有带注解的 Rust/Cargo 代码块。校验脚本以本仓库为 path 依赖，在临时 consumer
-crate 中执行 `cargo run --quiet`。Cargo 可能访问 registry 解析或下载未缓存依赖，需要时应提供相应网络条件；校验脚本不强制离线解析。Rust 代码块会使用同一文档中此前最近且 feature 集相同的 Cargo 配置；没有匹配配置时才使用 runner fixtures，PASS 输出会注明来源。
-项目 CI hook 会依次运行接线测试、校验脚本测试和这些带注解示例。
-
 验证本地检出与完整 CI 矩阵：
 
 ```bash

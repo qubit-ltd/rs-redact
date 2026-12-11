@@ -1,4 +1,4 @@
-tasks = ["style", "clippy", "coverage-cfg-clippy", "verify", "strict-doc", "readme", "release-build", "feature-matrix", "fuzz", "project-hook", "coverage", "audit"]
+tasks = ["style", "clippy", "coverage-cfg-clippy", "verify", "strict-doc", "readme", "release-build", "feature-matrix", "fuzz", "coverage", "audit"]
 
 [local]
 fuzz_mode = "smoke"
@@ -9,4 +9,3 @@ audit_cached_fallback = true
 # This points to a curated matrix, not the Cartesian product. Read
 # feature-matrix.md and feature-matrix.zh_CN.md before reviewing or changing it.
 matrix = ".infra/ci/cargo-matrix.json"
-hook = ".infra/bin/project-ci-check.sh"

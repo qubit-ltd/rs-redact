@@ -1,0 +1,25 @@
+[package]
+name = "qubit-redact-documented-examples"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[features]
+default = []
+all-doc-features = [
+    "qubit-redact/bigdecimal",
+    "qubit-redact/derive",
+    "qubit-redact/http",
+    "qubit-redact/json",
+    "qubit-redact/serde",
+    "qubit-redact/uri",
+]
+
+[dependencies]
+bigdecimal = "0.4"
+http = "1.5"
+qubit-redact = { path = "../../..", version = "0.11.2", default-features = false }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"

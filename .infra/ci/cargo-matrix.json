@@ -81,6 +81,28 @@
       "name": "all-root",
       "commands": ["check", "test", "doc", "clippy"],
       "allFeatures": true
+    },
+    {
+      "name": "documented-examples",
+      "commands": ["doc-test"],
+      "manifestPath": "tests/fixtures/documented_examples/Cargo.toml",
+      "allFeatures": true,
+      "os": ["linux", "macos", "windows"]
+    },
+    {
+      "name": "fuzz-harnesses",
+      "commands": ["test"],
+      "manifestPath": "fuzz/Cargo.toml",
+      "binTargets": [
+        "command_inputs",
+        "multipart_body",
+        "direct_inputs",
+        "consumer_views",
+        "json_text",
+        "structured_serde"
+      ],
+      "defaultFeatures": false,
+      "os": ["linux"]
     }
   ]
 }

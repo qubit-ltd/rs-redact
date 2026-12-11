@@ -1607,11 +1607,6 @@ be capped separately from logical Serde payload limits.
 - [derive guide](https://github.com/qubit-ltd/rs-redact/blob/v0.11/derive/README.md) · [中文用户手册](user_guide.zh_CN.md)
 - [Design](design.md) · [中文设计文档](design.zh_CN.md)
 
-From the repository root, run `python3 -B scripts/check_doc_examples.py` to compile
-and execute every annotated Rust/Cargo block in both README and guide languages.
-The checker uses this checkout as a path dependency and builds temporary consumer crates. It runs `cargo run --quiet`; Cargo may access the registry to resolve or download uncached dependencies. Provide registry access when needed; the checker does not force offline resolution. For each Rust block it uses the nearest earlier Cargo block in the same document with the same feature set. If none exists, runner fixtures supply its dependencies; PASS output identifies that source.
-The project CI hook runs its wiring tests, the checker tests, and this annotated-example runner.
-
 To validate a local checkout with the full CI matrix:
 
 ```bash
