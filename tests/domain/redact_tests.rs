@@ -39,8 +39,7 @@ fn test_redact_redacted_returns_completed_output() {
 /// sensitive-field helpers through the supported domain contract.
 #[test]
 fn test_redaction_writer_structured_helper_shapes_and_opaque_access() {
-    use std::sync::atomic::AtomicUsize;
-    use std::sync::atomic::Ordering;
+    use qubit_atomic::atomic::primitive::AtomicUsize;
 
     struct Structured<'a>(&'a AtomicUsize);
 
@@ -59,7 +58,7 @@ fn test_redaction_writer_structured_helper_shapes_and_opaque_access() {
             writer.record("Structured", |fields| {
                 fields.unredacted("unit", || "Unit");
                 fields.sensitive_at_least(Sensitivity::High, "secret", || {
-                    self.0.fetch_add(1, Ordering::SeqCst);
+                    let _ = self.0.seq_cst().fetch_add(1);
                     "must not be read"
                 });
                 fields.nested("pair", &Pair);
@@ -82,7 +81,7 @@ fn test_redaction_writer_structured_helper_shapes_and_opaque_access() {
     let accesses = AtomicUsize::new(0);
     let output = Redactor::standard().redact_text(&Structured(&accesses));
 
-    assert_eq!(accesses.load(Ordering::SeqCst), 0);
+    assert_eq!(accesses.load_seq_cst(), 0);
     assert_eq!(
         output.text().as_str(),
         "Structured { unit: \"Unit\", secret: \"<redacted>\", pair: Pair(1, 2), numbers: [1, 2] }"
@@ -93,8 +92,7 @@ fn test_redaction_writer_structured_helper_shapes_and_opaque_access() {
 /// short-circuit semantics after their capabilities are split.
 #[test]
 fn test_redaction_writer_sequence_and_map_scopes_enforce_their_contracts() {
-    use std::sync::atomic::AtomicUsize;
-    use std::sync::atomic::Ordering;
+    use qubit_atomic::atomic::primitive::AtomicUsize;
 
     struct SequenceValue<'access>(&'access AtomicUsize);
 
@@ -104,7 +102,7 @@ fn test_redaction_writer_sequence_and_map_scopes_enforce_their_contracts() {
                 items
                     .unredacted_item(|| "visible")
                     .sensitive_item(Sensitivity::Secret, || {
-                        self.0.fetch_add(1, Ordering::SeqCst);
+                        let _ = self.0.seq_cst().fetch_add(1);
                         "must not be read"
                     });
             });
@@ -119,7 +117,7 @@ fn test_redaction_writer_sequence_and_map_scopes_enforce_their_contracts() {
                 entries
                     .unredacted_entry("public", || "visible")
                     .sensitive_entry_at_least(Sensitivity::Secret, "secret", || {
-                        self.0.fetch_add(1, Ordering::SeqCst);
+                        let _ = self.0.seq_cst().fetch_add(1);
                         "must not be read"
                     })
                     .nested_entry("nested", &TestDomainValue);
@@ -131,7 +129,7 @@ fn test_redaction_writer_sequence_and_map_scopes_enforce_their_contracts() {
     let sequence = Redactor::standard().redact_text(&SequenceValue(&accesses));
     let map = Redactor::standard().redact_text(&MapValue(&accesses));
 
-    assert_eq!(accesses.load(Ordering::SeqCst), 0);
+    assert_eq!(accesses.load_seq_cst(), 0);
     assert_eq!(sequence.text().as_str(), r#"["visible", "<redacted>"]"#);
     assert_eq!(
         map.text().as_str(),
