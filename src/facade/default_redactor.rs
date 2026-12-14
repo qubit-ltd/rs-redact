@@ -8,21 +8,21 @@
 //! Process-wide application-default redactor snapshot.
 
 use std::sync::OnceLock;
-use std::sync::RwLock;
+
+use qubit_atomic::AtomicRef;
 
 use super::Redactor;
 
-/// Lazily initialized process-wide snapshot slot, protected for atomic
-/// replacement.
-static DEFAULT_REDACTOR: OnceLock<RwLock<Redactor>> = OnceLock::new();
+/// Lazily initialized process-wide snapshot slot for atomic replacement.
+static DEFAULT_REDACTOR: OnceLock<AtomicRef<Redactor>> = OnceLock::new();
 
 /// Returns the process-wide default redactor slot.
 ///
 /// # Returns
 ///
-/// The shared lock, initialized once with the standard redactor.
+/// The shared snapshot slot, initialized once with the standard redactor.
 #[must_use]
 #[inline(always)]
-pub(super) fn slot() -> &'static RwLock<Redactor> {
-    DEFAULT_REDACTOR.get_or_init(|| RwLock::new(Redactor::standard()))
+pub(super) fn slot() -> &'static AtomicRef<Redactor> {
+    DEFAULT_REDACTOR.get_or_init(|| AtomicRef::from_value(Redactor::standard()))
 }

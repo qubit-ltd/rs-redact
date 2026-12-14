@@ -24,10 +24,8 @@ mod process;
 #[cfg(feature = "uri")]
 mod uri;
 
-use std::mem::replace;
 use std::sync::Arc;
 use std::sync::LazyLock;
-use std::sync::PoisonError;
 
 use crate::DiagnosticRedactionBatch;
 use crate::RedactedTextComposer;
@@ -131,10 +129,7 @@ impl Redactor {
     /// An owned clone of the current process-wide policy snapshot.
     #[must_use]
     pub fn application_default() -> Self {
-        match crate::facade::default_redactor::slot().read() {
-            Ok(redactor) => redactor.clone(),
-            Err(error) => PoisonError::into_inner(error).clone(),
-        }
+        (*crate::facade::default_redactor::slot().load_guard()).clone()
     }
 
     /// Starts one ordered text-composition transaction.
@@ -205,11 +200,7 @@ impl Redactor {
     /// The previous application default, which callers may retain or restore.
     #[must_use]
     pub fn replace_application_default(redactor: Self) -> Self {
-        let mut current = match crate::facade::default_redactor::slot().write() {
-            Ok(guard) => guard,
-            Err(error) => PoisonError::into_inner(error),
-        };
-        replace(&mut *current, redactor)
+        (*crate::facade::default_redactor::slot().swap(Arc::new(redactor))).clone()
     }
 
     /// Creates private accounting for one text-composition operation.
