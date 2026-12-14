@@ -16,6 +16,8 @@ use std::fmt::Formatter;
 use std::fmt::Result as FmtResult;
 use std::marker::PhantomData;
 
+use qubit_atomic::atomic::primitive::AtomicUsize;
+
 use qubit_redact::Redact;
 use qubit_redact::RedactionPolicy;
 use qubit_redact::Redactor;
@@ -425,10 +427,10 @@ fn test_concrete_text_only_skip_predicate_supports_text_redaction() {
 /// Saved predicates run once per real serialization and preserve JSON shape.
 #[test]
 fn test_concrete_skip_predicate_runs_only_when_serializing_projection() {
-    static PREDICATE_CALLS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    static PREDICATE_CALLS: AtomicUsize = AtomicUsize::const_new(0);
 
     fn is_none(value: &Option<u32>) -> bool {
-        PREDICATE_CALLS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        let _ = PREDICATE_CALLS.seq_cst().fetch_add(1);
         value.is_none()
     }
 
@@ -441,15 +443,15 @@ fn test_concrete_skip_predicate_runs_only_when_serializing_projection() {
     let redactor = Redactor::standard();
     let some = Concrete { value: Some(7) };
     let view = redactor.redact_view(&some);
-    assert_eq!(PREDICATE_CALLS.load(std::sync::atomic::Ordering::SeqCst), 0);
+    assert_eq!(PREDICATE_CALLS.load_seq_cst(), 0);
     assert_eq!(to_value(view).expect("Some projection"), json!({"value": 7}));
-    assert_eq!(PREDICATE_CALLS.load(std::sync::atomic::Ordering::SeqCst), 1);
+    assert_eq!(PREDICATE_CALLS.load_seq_cst(), 1);
 
     let none = Concrete { value: None };
     let view = redactor.redact_view(&none);
-    assert_eq!(PREDICATE_CALLS.load(std::sync::atomic::Ordering::SeqCst), 1);
+    assert_eq!(PREDICATE_CALLS.load_seq_cst(), 1);
     assert_eq!(to_value(view).expect("None projection"), json!({}));
-    assert_eq!(PREDICATE_CALLS.load(std::sync::atomic::Ordering::SeqCst), 2);
+    assert_eq!(PREDICATE_CALLS.load_seq_cst(), 2);
 }
 
 /// Borrowed nested projections keep source lifetimes separate from capability

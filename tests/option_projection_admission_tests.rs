@@ -12,8 +12,7 @@
 use std::io::Write;
 #[cfg(feature = "json")]
 use std::sync::Mutex;
-use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
+use qubit_atomic::atomic::primitive::AtomicUsize;
 
 use qubit_redact::Redact;
 use qubit_redact::RedactSerialize;
@@ -23,7 +22,7 @@ use qubit_redact::Redactor;
 use qubit_redact::domain::internal::RedactJsonSerialize;
 use qubit_redact::domain::internal::RedactSerializeSource;
 
-static CHILD_SERIALIZATION_CALLS: AtomicUsize = AtomicUsize::new(0);
+static CHILD_SERIALIZATION_CALLS: AtomicUsize = AtomicUsize::const_new(0);
 #[cfg(feature = "json")]
 static APPLICATION_DEFAULT_LOCK: Mutex<()> = Mutex::new(());
 
@@ -34,7 +33,7 @@ impl RedactSerialize for CountedChild {
     where
         S: serde::Serializer,
     {
-        CHILD_SERIALIZATION_CALLS.fetch_add(1, Ordering::SeqCst);
+        let _ = CHILD_SERIALIZATION_CALLS.seq_cst().fetch_add(1);
         serializer.serialize_unit()
     }
 }
@@ -45,7 +44,7 @@ impl RedactJsonSerialize for CountedChild {
     where
         S: serde::Serializer,
     {
-        CHILD_SERIALIZATION_CALLS.fetch_add(1, Ordering::SeqCst);
+        let _ = CHILD_SERIALIZATION_CALLS.seq_cst().fetch_add(1);
         serializer.serialize_unit()
     }
 }
@@ -94,12 +93,12 @@ fn test_legacy_option_layers_consume_nodes_and_depth() {
 
 #[test]
 fn test_legacy_option_rejection_does_not_serialize_child() {
-    CHILD_SERIALIZATION_CALLS.store(0, Ordering::SeqCst);
+    CHILD_SERIALIZATION_CALLS.store_seq_cst(0);
     let value = Some(CountedChild)
         .serialize_redacted(serde_json::value::Serializer, &policy(Some(0), None))
         .unwrap();
     assert_eq!(value, serde_json::json!("<redacted>"));
-    assert_eq!(CHILD_SERIALIZATION_CALLS.load(Ordering::SeqCst), 0);
+    assert_eq!(CHILD_SERIALIZATION_CALLS.load_seq_cst(), 0);
 }
 
 #[derive(Redact)]
@@ -335,12 +334,12 @@ fn test_json_option_hook_preserves_none_some_events_and_skips_rejected_child() {
         &[serde_test::Token::Some, serde_test::Token::Str("null")],
     );
 
-    CHILD_SERIALIZATION_CALLS.store(0, Ordering::SeqCst);
+    CHILD_SERIALIZATION_CALLS.store_seq_cst(0);
     let rejected = Some(CountedChild)
         .serialize_redacted_json(serde_json::value::Serializer, &policy(Some(0), None))
         .expect("safe replacement serializes");
     assert_eq!(rejected, serde_json::json!("<redacted>"));
-    assert_eq!(CHILD_SERIALIZATION_CALLS.load(Ordering::SeqCst), 0);
+    assert_eq!(CHILD_SERIALIZATION_CALLS.load_seq_cst(), 0);
 }
 
 fn bounded_policy(base: RedactionPolicy, nodes: Option<usize>, depth: Option<usize>) -> RedactionPolicy {

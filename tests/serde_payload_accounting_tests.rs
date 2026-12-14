@@ -10,8 +10,7 @@
 use std::collections::BTreeMap;
 use std::fmt;
 use std::panic::AssertUnwindSafe;
-use std::sync::atomic::AtomicUsize;
-use std::sync::atomic::Ordering;
+use qubit_atomic::atomic::primitive::AtomicUsize;
 
 use qubit_redact::Redact;
 use qubit_redact::RedactionPolicy;
@@ -176,7 +175,7 @@ struct CountingDisplay(AtomicUsize);
 
 impl fmt::Display for CountingDisplay {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        self.0.fetch_add(1, Ordering::SeqCst);
+        let _ = self.0.seq_cst().fetch_add(1);
         f.write_str("x")
     }
 }
@@ -203,7 +202,7 @@ struct CountedPayload<'a>(&'a AtomicUsize);
 
 impl Serialize for CountedPayload<'_> {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        self.0.fetch_add(1, Ordering::SeqCst);
+        let _ = self.0.seq_cst().fetch_add(1);
         serializer.serialize_str("x")
     }
 }
@@ -240,9 +239,9 @@ fn test_custom_serialize_and_dynamic_key_are_budgeted() {
 fn test_custom_serialize_callback_runs_once_on_success_and_rejection() {
     let calls = AtomicUsize::new(0);
     assert!(serialize_budgeted(&CountedPayload(&calls), 0).is_err());
-    assert_eq!(calls.load(Ordering::SeqCst), 1);
+    assert_eq!(calls.load_seq_cst(), 1);
     assert!(serialize_budgeted(&CountedPayload(&calls), 1).is_ok());
-    assert_eq!(calls.load(Ordering::SeqCst), 2);
+    assert_eq!(calls.load_seq_cst(), 2);
 }
 
 #[test]
@@ -266,7 +265,7 @@ fn test_unwinding_during_view_serialization_does_not_poison_next_budget() {
 fn test_collect_str_formats_once_and_charges_payload() {
     let value = CountingDisplay(AtomicUsize::new(0));
     assert!(serialize_budgeted(&DisplayPayload(&value), 0).is_err());
-    assert_eq!(value.0.load(Ordering::SeqCst), 1);
+    assert_eq!(value.0.load_seq_cst(), 1);
     assert!(serialize_budgeted(&DisplayPayload(&value), 1).is_ok());
-    assert_eq!(value.0.load(Ordering::SeqCst), 2);
+    assert_eq!(value.0.load_seq_cst(), 2);
 }

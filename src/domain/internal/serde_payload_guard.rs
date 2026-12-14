@@ -18,8 +18,7 @@ mod tests {
     use std::io;
     use std::io::Write;
     use std::sync::Arc;
-    use std::sync::atomic::AtomicBool;
-    use std::sync::atomic::Ordering;
+    use qubit_atomic::atomic::primitive::AtomicBool;
 
     use serde::Serialize;
     use serde_json::Serializer as JsonSerializer;
@@ -46,7 +45,7 @@ mod tests {
                 let mut nested_output = Vec::new();
                 let mut nested_serializer = JsonSerializer::new(&mut nested_output);
                 let nested_result = BudgetSerialize::new("x").serialize(&mut nested_serializer);
-                self.nested_rejected.store(nested_result.is_err(), Ordering::SeqCst);
+                self.nested_rejected.store_seq_cst(nested_result.is_err());
             }
             writer.write_all(fragment.as_bytes())
         }
@@ -74,7 +73,7 @@ mod tests {
             .expect("the already admitted outer payload should serialize");
 
         assert!(
-            nested_rejected.load(Ordering::SeqCst),
+            nested_rejected.load_seq_cst(),
             "a reentrant payload must consume its own budget allowance"
         );
         assert_eq!(output, br#""abc""#);
