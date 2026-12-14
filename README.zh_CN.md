@@ -15,7 +15,7 @@
 
 ## 安装
 
-需要 **Rust 1.94+**。Cargo 包名为 `qubit-redact`，Rust 中以 `qubit_redact` 引入。
+需要 **Rust 1.100.1+**。Cargo 包名为 `qubit-redact`，Rust 中以 `qubit_redact` 引入。
 标量字段、自定义策略和手写 `Redact` 实现均无需启用可选 feature。
 
 <!-- redact-example: kind=cargo features=none -->

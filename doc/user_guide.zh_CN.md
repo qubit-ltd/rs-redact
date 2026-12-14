@@ -2,7 +2,7 @@
 
 [README](../README.zh_CN.md) · [英文用户手册](user_guide.md) · [derive 说明](https://github.com/qubit-ltd/rs-redact/blob/v0.11/derive/README.zh_CN.md) · [API 文档](https://docs.rs/qubit-redact/0.11/qubit_redact/)
 
-本手册适用于 **qubit-redact ^0.11**，需要 **Rust 1.94 或更新版本**，
+本手册适用于 **qubit-redact ^0.11**，需要 **Rust 1.100.1 或更新版本**，
 面向应用和库作者：先跑通日志与业务序列化共存，再配置领域类型、输入格式和预算。
 手册中的每个 Rust 代码块都是完整程序，可单独替换测试应用的 `src/main.rs` 运行。
 

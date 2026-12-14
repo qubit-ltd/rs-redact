@@ -21,7 +21,7 @@ cd "$project_root"
 # Some compile-contract tests invoke nested Cargo processes with --offline.
 # Fetch the complete locked workspace graph before narrowing the active feature
 # set so those processes do not depend on a warm runner cache.
-cargo +1.94.0 fetch --locked
+cargo +1.100.1 fetch --locked
 
 entry=$(
     jq -ce --arg name "$entry_name" '
@@ -89,13 +89,13 @@ mapfile -t commands < <(jq -r '.[]' <<< "$commands_json")
 for command in "${commands[@]}"; do
     case "$command" in
         check | build | test)
-            cargo +1.94.0 "$command" "${selection[@]}"
+            cargo +1.100.1 "$command" "${selection[@]}"
             ;;
         doc)
-            RUSTDOCFLAGS="-D warnings" cargo +1.94.0 doc --no-deps "${selection[@]}"
+            RUSTDOCFLAGS="-D warnings" cargo +1.100.1 doc --no-deps "${selection[@]}"
             ;;
         doc-test)
-            cargo +1.94.0 test --doc "${selection[@]}"
+            cargo +1.100.1 test --doc "${selection[@]}"
             ;;
         clippy)
             cargo +nightly-2026-06-05 clippy --all-targets "${selection[@]}" -- -D warnings

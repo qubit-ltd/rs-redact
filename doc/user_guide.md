@@ -2,7 +2,7 @@
 
 [README](../README.md) · [Chinese guide](user_guide.zh_CN.md) · [derive guide](https://github.com/qubit-ltd/rs-redact/blob/v0.11/derive/README.md) · [API reference](https://docs.rs/qubit-redact/0.11/qubit_redact/)
 
-This guide covers **qubit-redact ^0.11** and requires **Rust 1.94+**. It is for
+This guide covers **qubit-redact ^0.11** and requires **Rust 1.100.1+**. It is for
 application and library authors: start with business serialization and diagnostic logging,
 then configure domain types, input formats, and budgets. Every Rust block is a complete
 program you can place in `src/main.rs` of a test app.

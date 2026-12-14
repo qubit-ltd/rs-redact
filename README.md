@@ -16,7 +16,7 @@ object's own Serde output must also be redacted.
 
 ## Installation
 
-Requires **Rust 1.94+**. The Cargo package is `qubit-redact`; import it as `qubit_redact`
+Requires **Rust 1.100.1+**. The Cargo package is `qubit-redact`; import it as `qubit_redact`
 in Rust. Scalar fields, custom policies, and hand-written `Redact` implementations need no
 optional features.
 
