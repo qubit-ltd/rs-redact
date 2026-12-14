@@ -10,6 +10,7 @@ help: the trait `RedactSerialize` is not implemented for `Child`
 13 | struct Child;
    | ^^^^^^^^^^^^
    = help: the following other types implement trait `RedactSerialize`:
+             (A,)
              (A, B)
              (A, B, C)
              (A, B, C, D)
@@ -17,9 +18,7 @@ help: the trait `RedactSerialize` is not implemented for `Child`
              (A, B, C, D, E, F)
              (A, B, C, D, E, F, G)
              (A, B, C, D, E, F, G, H)
-             (A, B, C, D, E, F, G, H, I)
            and $N others
-   = help: see issue #48214
    = note: this error originates in the derive macro `Redact` (in Nightly builds, run with -Z macro-backtrace for more info)
 
 error[E0277]: the trait bound `Child: RedactSerialize` is not satisfied
@@ -36,6 +35,7 @@ help: the trait `RedactSerialize` is not implemented for `Child`
 13 | struct Child;
    | ^^^^^^^^^^^^
    = help: the following other types implement trait `RedactSerialize`:
+             (A,)
              (A, B)
              (A, B, C)
              (A, B, C, D)
@@ -43,13 +43,12 @@ help: the trait `RedactSerialize` is not implemented for `Child`
              (A, B, C, D, E, F)
              (A, B, C, D, E, F, G)
              (A, B, C, D, E, F, G, H)
-             (A, B, C, D, E, F, G, H, I)
            and $N others
-note: required for `Bad` to implement `Serialize`
-  --> tests/fixtures/fail/nested_without_redact_serialize.rs:21:10
+note: required for `Bad` to implement `qubit_redact::domain::internal::serde::Serialize`
+  --> tests/fixtures/fail/nested_without_redact_serialize.rs:23:8
    |
 21 | #[derive(Redact)]
-   |          ^^^^^^ unsatisfied trait bound introduced in this `derive` macro
+   |          ------ type parameter would need to implement `qubit_redact::domain::internal::serde::Serialize`
 22 | #[redact(serde)]
 23 | struct Bad {
    |        ^^^
@@ -57,8 +56,6 @@ note: required by a bound in `to_value`
   --> $CARGO/serde_json-$VERSION/src/value/mod.rs
    |
    | pub fn to_value<T>(value: T) -> Result<Value, Error>
-   |        -------- required by a bound in this function
    | where
    |     T: Serialize,
    |        ^^^^^^^^^ required by this bound in `to_value`
-   = note: this error originates in the derive macro `Redact` (in Nightly builds, run with -Z macro-backtrace for more info)

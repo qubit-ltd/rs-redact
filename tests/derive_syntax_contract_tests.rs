@@ -17,7 +17,6 @@ use std::fmt::Result as FmtResult;
 use std::marker::PhantomData;
 
 use qubit_atomic::atomic::primitive::AtomicUsize;
-
 use qubit_redact::Redact;
 use qubit_redact::RedactionPolicy;
 use qubit_redact::Redactor;

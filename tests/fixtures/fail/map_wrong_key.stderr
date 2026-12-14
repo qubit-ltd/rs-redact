@@ -1,14 +1,14 @@
-error[E0277]: the trait bound `BTreeMap<u32, std::string::String>: RedactMapValue` is not satisfied
+error[E0277]: the trait bound `BTreeMap<u32, String>: qubit_redact::domain::RedactMapValue` is not satisfied
   --> tests/fixtures/fail/map_wrong_key.rs:13:10
    |
 13 | #[derive(Redact)]
-   |          ^^^^^^ the trait `RedactMapValue` is not implemented for `BTreeMap<u32, std::string::String>`
+   |          ^^^^^^ the trait `qubit_redact::domain::RedactMapValue` is not implemented for `BTreeMap<u32, String>`
    |
-help: the following other types implement trait `RedactMapValue`
+help: the following other types implement trait `qubit_redact::domain::RedactMapValue`
   --> src/domain/redact_map_value.rs
    |
    |         impl<V: RedactLevelValue + Debug> RedactMapValue for BTreeMap<$key, V> {
-   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `BTreeMap<std::string::String, V>`
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `BTreeMap<String, V>`
 ...
    |         impl<'a, V: RedactLevelValue + Debug> RedactMapValue for BTreeMap<$key, V> {
    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -25,8 +25,9 @@ help: the following other types implement trait `RedactMapValue`
 note: required by a bound in `RedactionFields::<'writer, 'session>::map_value`
   --> src/domain/redaction_fields.rs
    |
+   | impl<'writer, 'session> RedactionFields<'writer, 'session> {
+...
    |     pub fn map_value<T>(&mut self, name: &str, value: &T) -> &mut Self
-   |            --------- required by a bound in this associated function
    |     where
    |         T: super::RedactMapValue,
    |            ^^^^^^^^^^^^^^^^^^^^^ required by this bound in `RedactionFields::<'writer, 'session>::map_value`

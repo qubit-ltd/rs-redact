@@ -7,8 +7,9 @@ error[E0277]: the trait bound `u32: AsRef<str>` is not satisfied
 note: required by a bound in `RedactionFields::<'writer, 'session>::keyed_value`
   --> src/domain/redaction_fields.rs
    |
+   | impl<'writer, 'session> RedactionFields<'writer, 'session> {
+...
    |     pub fn keyed_value<K, T>(&mut self, name: &str, key: &K, value: &T) -> &mut Self
-   |            ----------- required by a bound in this associated function
    |     where
    |         K: AsRef<str> + ?Sized,
    |            ^^^^^^^^^^ required by this bound in `RedactionFields::<'writer, 'session>::keyed_value`

@@ -163,8 +163,8 @@ fn test_public_http_content_type_allocation_bounds() {
             ),
         ];
         for (name, operation) in cases {
-            // Warm the public path before measuring it; all inputs and metadata were built
-            // above.
+            // Warm the public path before measuring it; all inputs and metadata
+            // were built above.
             operation();
             let ((allocations, requested_bytes), ()) = measure(operation);
             measurements.push((count, content_type.len(), name, allocations, requested_bytes));
@@ -176,9 +176,10 @@ fn test_public_http_content_type_allocation_bounds() {
     }
     for (count, input_size, name, allocations, requested_bytes) in &measurements {
         if *count == 2_000 && *name != "inspection" {
-            // On Rust 1.94.0 x86_64 Linux, the pre-optimization native/text/composer
-            // baseline was 8,674 calls and 492,547 requested bytes. These ceilings
-            // stay below 70% of that baseline with room for platform variation.
+            // On Rust 1.94.0 x86_64 Linux, the pre-optimization
+            // native/text/composer baseline was 8,674 calls and 492,547
+            // requested bytes. These ceilings stay below 70% of that baseline
+            // with room for platform variation.
             assert!(
                 *allocations < 6_000 && *requested_bytes < 340_000,
                 "2,000 unknown parameters must stay below the pre-optimization envelope: {name}, {allocations} alloc/realloc calls, {requested_bytes} requested bytes",

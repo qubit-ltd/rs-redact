@@ -57,7 +57,8 @@ fn test_recursive_skipped_function_self_type_serializes() {
         next: Some(Box::new(child)),
         callback,
     };
-    // Read the skipped field so the regression does not introduce dead-code noise.
+    // Read the skipped field so the regression does not introduce dead-code
+    // noise.
     (root.callback)(&root);
     let expected = json!({
         "password": "<redacted>",

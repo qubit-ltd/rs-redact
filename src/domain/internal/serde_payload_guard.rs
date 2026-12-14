@@ -18,8 +18,8 @@ mod tests {
     use std::io;
     use std::io::Write;
     use std::sync::Arc;
-    use qubit_atomic::atomic::primitive::AtomicBool;
 
+    use qubit_atomic::atomic::primitive::AtomicBool;
     use serde::Serialize;
     use serde_json::Serializer as JsonSerializer;
     use serde_json::ser::Formatter;

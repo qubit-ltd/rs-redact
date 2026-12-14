@@ -146,8 +146,8 @@ fn test_multipart_pass_through_allocations_do_not_scale_with_body_size() {
             assert!(result.summary().reasons().contains(RedactionReason::OutputLimitReached));
             assert!(result.text().as_str().len() <= 64);
         }
-        // The 64-byte output ceiling bounds the line allocation; a full body copy would
-        // add nearly 1 MiB.
+        // The 64-byte output ceiling bounds the line allocation; a full body
+        // copy would add nearly 1 MiB.
         assert!(
             large_allocated <= small_allocated + 16 * 1024,
             "content_type={content_type:?}: 64 KiB allocated {small_allocated}, 1 MiB allocated {large_allocated}"

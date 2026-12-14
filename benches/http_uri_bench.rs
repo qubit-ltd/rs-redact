@@ -102,7 +102,7 @@ fn benchmark_http_uri(criterion: &mut Criterion) {
     let long_url = format!("https://example.test/path?{long_query}");
     let mut nested_url = String::from("https://inner.test/path?password=raw-secret");
     for _ in 0..3 {
-        nested_url = url::Url::parse_with_params("https://outer.test/", &[("next", nested_url.as_str())])
+        nested_url = url::Url::parse_with_params("https://outer.test/", [("next", nested_url.as_str())])
             .expect("nested benchmark URL is valid")
             .to_string();
     }

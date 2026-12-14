@@ -12,8 +12,8 @@
 use std::io::Write;
 #[cfg(feature = "json")]
 use std::sync::Mutex;
-use qubit_atomic::atomic::primitive::AtomicUsize;
 
+use qubit_atomic::atomic::primitive::AtomicUsize;
 use qubit_redact::Redact;
 use qubit_redact::RedactSerialize;
 use qubit_redact::RedactionPolicy;

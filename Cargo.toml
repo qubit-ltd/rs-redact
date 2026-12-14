@@ -36,6 +36,10 @@ rust-version = "1.100.1"
 [workspace.dependencies]
 qubit-redact-derive = { version = "^0.11", path = "derive" }
 
+[workspace.metadata.rs-infra.path-dependencies."../rs-atomic"]
+git = "https://github.com/qubit-ltd/rs-atomic.git"
+branch = "main"
+
 [package.metadata.docs.rs]
 all-features = true
 

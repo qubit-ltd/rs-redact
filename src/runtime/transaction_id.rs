@@ -9,6 +9,7 @@
 
 #[cfg(test)]
 use std::cell::Cell;
+
 use qubit_atomic::atomic::primitive::AtomicU64;
 
 // Per-test-thread observation of identity allocation without interference
@@ -36,9 +37,10 @@ pub(super) fn next_transaction_id() -> u64 {
 
 #[cfg(test)]
 mod tests {
+    use qubit_atomic::atomic::primitive::AtomicU64;
+
     use super::CURRENT_THREAD_ISSUED_IDS;
     use crate::Redactor;
-    use qubit_atomic::atomic::primitive::AtomicU64;
 
     /// One-shot text publication does not allocate a batch-only transaction
     /// identity, while explicitly starting a batch allocates exactly one.

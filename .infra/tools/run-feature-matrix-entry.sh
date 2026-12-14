@@ -18,6 +18,12 @@ fi
 
 cd "$project_root"
 
+clippy_toolchain=$(sed -n 's/^clippy_toolchain = "\([^"]*\)"$/\1/p' .infra/tools/defaults.toml)
+if [ -z "$clippy_toolchain" ]; then
+    echo "error: clippy_toolchain is missing from .infra/tools/defaults.toml" >&2
+    exit 2
+fi
+
 # Some compile-contract tests invoke nested Cargo processes with --offline.
 # Fetch the complete locked workspace graph before narrowing the active feature
 # set so those processes do not depend on a warm runner cache.
@@ -98,7 +104,7 @@ for command in "${commands[@]}"; do
             cargo +1.100.1 test --doc "${selection[@]}"
             ;;
         clippy)
-            cargo +nightly-2026-06-05 clippy --all-targets "${selection[@]}" -- -D warnings
+            cargo +"$clippy_toolchain" clippy --all-targets "${selection[@]}" -- -D warnings
             ;;
         *)
             echo "unsupported matrix command: $command" >&2

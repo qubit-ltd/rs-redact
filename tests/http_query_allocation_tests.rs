@@ -263,8 +263,9 @@ fn test_plain_query_and_form_allocation_baseline() {
     for (size, case, calls, bytes) in measurements {
         if size == "128" && case == "one-shot" {
             // Rust 1.94.0 x86_64 Linux, test profile: pre-optimization calls
-            // were 1,047 across three identical runs. The fixed ceiling requires
-            // at least 256 calls to disappear (two decodes for each of 128 values).
+            // were 1,047 across three identical runs. The fixed ceiling
+            // requires at least 256 calls to disappear (two decodes for each of
+            // 128 values).
             assert!(
                 calls <= 791,
                 "128-field plain URL exceeded the pre-optimization ceiling: {calls} calls, {bytes} requested bytes",

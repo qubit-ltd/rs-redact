@@ -141,8 +141,8 @@ impl BatchSession {
                     .active_operation_summary
                     .unwrap_or(SummaryBuilder::from_summary(operation_summary));
                 if output_closed || self.remaining_output_bytes() == 0 {
-                    // An exactly fitting handle is valid and complete; it simply
-                    // closes this transaction to all subsequent work.
+                    // An exactly fitting handle is valid and complete; it
+                    // simply closes this transaction to all subsequent work.
                     self.runtime.core.phase = TransactionPhase::OutputExhausted;
                 }
                 (

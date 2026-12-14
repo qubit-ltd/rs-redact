@@ -1,29 +1,30 @@
-error[E0277]: the trait bound `Child: RedactLevelValue` is not satisfied
+error[E0277]: the trait bound `Child: qubit_redact::domain::RedactLevelValue` is not satisfied
   --> tests/fixtures/fail/level_struct.rs:14:10
    |
 14 | #[derive(Redact)]
    |          ^^^^^^ unsatisfied trait bound
    |
-help: the trait `RedactLevelValue` is not implemented for `Child`
+help: the trait `qubit_redact::domain::RedactLevelValue` is not implemented for `Child`
   --> tests/fixtures/fail/level_struct.rs:12:1
    |
 12 | struct Child;
    | ^^^^^^^^^^^^
-   = help: the following other types implement trait `RedactLevelValue`:
+   = help: the following other types implement trait `qubit_redact::domain::RedactLevelValue`:
              &T
+             (A,)
              (A, B)
              (A, B, C)
              (A, B, C, D)
              (A, B, C, D, E)
              (A, B, C, D, E, F)
              (A, B, C, D, E, F, G)
-             (A, B, C, D, E, F, G, H)
            and $N others
 note: required by a bound in `RedactionFields::<'writer, 'session>::sensitive_value_exact`
   --> src/domain/redaction_fields.rs
    |
+   | impl<'writer, 'session> RedactionFields<'writer, 'session> {
+...
    |     pub fn sensitive_value_exact<T>(&mut self, level: Sensitivity, name: &str, value: &T) -> &mut Self
-   |            --------------------- required by a bound in this associated function
    |     where
    |         T: RedactLevelValue + ?Sized,
    |            ^^^^^^^^^^^^^^^^ required by this bound in `RedactionFields::<'writer, 'session>::sensitive_value_exact`
