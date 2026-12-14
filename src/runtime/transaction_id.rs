@@ -9,8 +9,7 @@
 
 #[cfg(test)]
 use std::cell::Cell;
-use std::sync::atomic::AtomicU64;
-use std::sync::atomic::Ordering;
+use qubit_atomic::atomic::primitive::AtomicU64;
 
 // Per-test-thread observation of identity allocation without interference
 // from concurrently executing tests.
@@ -20,7 +19,7 @@ thread_local! {
 }
 
 /// Process-local source for transaction identities.
-static NEXT_TRANSACTION_ID: AtomicU64 = AtomicU64::new(1);
+static NEXT_TRANSACTION_ID: AtomicU64 = AtomicU64::const_new(1);
 
 /// Allocates a process-local transaction identity using a wrapping counter.
 ///
@@ -32,13 +31,14 @@ static NEXT_TRANSACTION_ID: AtomicU64 = AtomicU64::new(1);
 pub(super) fn next_transaction_id() -> u64 {
     #[cfg(test)]
     CURRENT_THREAD_ISSUED_IDS.set(CURRENT_THREAD_ISSUED_IDS.get().saturating_add(1));
-    NEXT_TRANSACTION_ID.fetch_add(1, Ordering::Relaxed)
+    NEXT_TRANSACTION_ID.relaxed().fetch_inc()
 }
 
 #[cfg(test)]
 mod tests {
     use super::CURRENT_THREAD_ISSUED_IDS;
     use crate::Redactor;
+    use qubit_atomic::atomic::primitive::AtomicU64;
 
     /// One-shot text publication does not allocate a batch-only transaction
     /// identity, while explicitly starting a batch allocates exactly one.
@@ -52,5 +52,13 @@ mod tests {
 
         let _batch = redactor.diagnostic_batch();
         assert_eq!(CURRENT_THREAD_ISSUED_IDS.get(), before.saturating_add(1));
+    }
+
+    #[test]
+    fn test_wrapping_counter_returns_previous_value() {
+        let counter = AtomicU64::const_new(u64::MAX);
+
+        assert_eq!(counter.relaxed().fetch_inc(), u64::MAX);
+        assert_eq!(counter.relaxed().fetch_inc(), 0);
     }
 }
