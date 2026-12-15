@@ -31,7 +31,14 @@ use crate::runtime::runtime_session::RuntimeSession;
 ///   receives sensitivity observations or a failure reason.
 /// - `input`: Borrowed URI text to validate and classify without rendering.
 pub(crate) fn inspect_uri(session: &mut InspectionSession, input: &str) {
-    if !session.admit_input(input.len()) || !admit_uri_structure(session, input) {
+    if !session.admit_input(input.len()) {
+        return;
+    }
+    if session.policy().is_disabled() {
+        let _ = session.admit_format_node(1);
+        return;
+    }
+    if !admit_uri_structure(session, input) {
         return;
     }
     let Ok(parsed) = Uri::<&str>::parse(input) else {
