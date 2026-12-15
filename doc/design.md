@@ -2,7 +2,7 @@
 
 [中文设计文档](design.zh_CN.md) · [User Guide](user_guide.md) · [README](../README.md)
 
-Current runtime: qubit-redact ^0.11; workspace derive: qubit-redact-derive 0.10. The runtime requires derive 0.10 or newer within that minor line; the package version numbers are independent. Rust 1.100.1, empty default features.
+The runtime and workspace derive use the shared workspace version ^0.11. Rust 1.100.1, empty default features.
 
 ## 1. Goals and boundaries
 
@@ -601,8 +601,8 @@ publication order (derive, then runtime) without a registry dependency cycle. Th
 regression builds both normalized archives, patches a temporary consumer only to those
 extracted archives, and runs skip, keyed_by, and recursive projection regressions. This
 verifies archive contents, not registry resolution.
-Publish derive 0.10 first, repeat the consumer regression without a derive patch against
-the registry, then publish runtime 0.10. `cargo publish --workspace --dry-run --all-features`
+Publish derive first, repeat the consumer regression without a derive patch against
+the registry, then publish runtime. `cargo publish --workspace --dry-run --all-features`
 also verifies both normalized packages without uploading them.
 
 ## 10. Verification strategy

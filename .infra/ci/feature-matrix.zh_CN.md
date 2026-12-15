@@ -25,10 +25,12 @@ crate 提供六个可选 feature：`derive`、`serde`、`bigdecimal`、`json`、
 | `derive-json` | `derive`、`json`（隐式启用 `serde`） | test | 验证 derive 与 JSON API、投影行为的组合。 |
 | `bigdecimal` | `bigdecimal`（隐式启用 `serde`） | test | 覆盖 BigDecimal 序列化与脱敏行为。 |
 | `http` | `http`（隐式启用 `json`、`serde`） | test | 覆盖所需 JSON 依赖栈下的 HTTP 集成。 |
-| `uri` | `uri` | test | 独立覆盖 URI 支持。 |
+| `uri` | `uri` | test、doc | 独立覆盖 URI 支持及 Rustdoc。 |
 | `http-uri` | `http`、`uri`（并隐式启用 `json`、`serde`） | test | 覆盖 HTTP/URI 联合格式处理与策略路径。 |
 | `json-arbitrary-precision` | `derive`、`http`、`serde_json/arbitrary_precision` | test | 保留针对任意精度 JSON 行为的检查。 |
 | `all-root` | workspace 全部 feature | check、test、doc、clippy | 检查所有能力同时启用时的集成问题。 |
+| `documented-examples` | `tests/fixtures/documented_examples`（全部 feature） | doc-test | 以消费者 crate 测试方式编译并运行文档示例。 |
+| `fuzz-harnesses` | `fuzz`（无默认 feature） | test | 在 Linux 上构建并测试所选 fuzz harness。 |
 
 ## 为什么不穷举所有组合
 

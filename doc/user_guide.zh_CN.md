@@ -1,6 +1,6 @@
 # qubit-redact 用户手册
 
-[README](../README.zh_CN.md) · [英文用户手册](user_guide.md) · [derive 说明](https://github.com/qubit-ltd/rs-redact/blob/v0.11/derive/README.zh_CN.md) · [API 文档](https://docs.rs/qubit-redact/0.11/qubit_redact/)
+[README](../README.zh_CN.md) · [英文用户手册](user_guide.md) · [derive 说明](https://github.com/qubit-ltd/rs-redact/blob/main/derive/README.zh_CN.md) · [API 文档](https://docs.rs/qubit-redact/0.11/qubit_redact/)
 
 本手册适用于 **qubit-redact ^0.11**，需要 **Rust 1.100.1 或更新版本**，
 面向应用和库作者：先跑通日志与业务序列化共存，再配置领域类型、输入格式和预算。
@@ -1437,7 +1437,7 @@ composer、batch 和 inspection 会话默认不应跨线程共享；每个诊断
 
 - [中文 README](../README.zh_CN.md) · [English README](../README.md)
 - [^0.11 API 文档](https://docs.rs/qubit-redact/0.11/qubit_redact/)
-- [derive 说明](https://github.com/qubit-ltd/rs-redact/blob/v0.11/derive/README.zh_CN.md) · [英文用户手册](user_guide.md)
+- [derive 说明](https://github.com/qubit-ltd/rs-redact/blob/main/derive/README.zh_CN.md) · [英文用户手册](user_guide.md)
 - [设计文档](design.zh_CN.md) · [English design](design.md)
 
 验证本地检出与完整 CI 矩阵：

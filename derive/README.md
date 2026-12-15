@@ -22,8 +22,8 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ```
 
-This runtime release uses `qubit-redact-derive` 0.10. Applications that depend on
-`qubit-redact-derive` directly should update their requirement from `0.9` to `0.10`.
+This runtime release uses `qubit-redact-derive` ^0.11, using the workspace-shared version. Applications that depend on
+`qubit-redact-derive` directly should use the matching `^0.11` requirement.
 
 ## Quick Start
 
@@ -64,7 +64,7 @@ assert!(!output.text().as_str().contains("raw-secret"));
 | `skip` | Omit while enabled; disabled restores the field. |
 | `nested` | Delegate to `Redact`; structured output follows the nested value's generated view projection. |
 | `map` | `HashMap`/`BTreeMap` with `String`, `&str`, or `Cow<str>` keys, optionally wrapped in `Option`; values require level capability and `Debug` for pass-through text. |
-| `map_key_level = "..."` | Fixed level for each map key; values remain ordinary. Key masking can collide and make structured serialization fail; see the [map key guide](../doc/user_guide.md#sensitive-map-keys) for type bounds and error handling. |
+| `map_key_level = "..."` | Fixed level for each map key; values remain ordinary. Key masking can collide and make structured serialization fail; see the [map key guide](https://github.com/qubit-ltd/rs-redact/blob/main/doc/user_guide.md#sensitive-map-keys) for type bounds and error handling. |
 | `map_key_level = "...", map_value_level = "..."` | Independently fixed key and value levels. |
 | `keyed_by = key` | Classify by a sibling `AsRef<str>` key on a named field; value requires level capability and `Debug`. |
 | `json` | JSON `String`/`str`/`Cow<str>`, parsed `serde_json::Value`, references and `Option`; requires `json`. |
@@ -91,7 +91,7 @@ a serializable redacted projection.
 For transparent types, `skip_serializing_if` is ignored just as it is by native Serde transparent serialization; the selected field event is forwarded. This can change an earlier `null` output back to the field's representation. The redaction-specific `skip` mode remains independent: it uses the safe replacement while enabled and restores the field when disabled.
 Derived Serde output follows Serde's effective representation events and names for transparent types and tagged or untagged enums; JSON shape remains unchanged.
 Redact attributes are supported on containers and fields, not enum variants. Put field behavior on the variant's fields; remove an attribute from a unit variant, which has no fields to redact.
-Internally tagged variants accept map/struct, unit, unit-struct, and map/struct-wrapped newtype payloads. Scalar wrappers remain unsupported; see the [Serde representation guide](../doc/user_guide.md#internally-tagged-variants-and-newtype-payloads).
+Internally tagged variants accept map/struct, unit, unit-struct, and map/struct-wrapped newtype payloads. Scalar wrappers remain unsupported; see the [Serde representation guide](https://github.com/qubit-ltd/rs-redact/blob/main/doc/user_guide.md#internally-tagged-variants-and-newtype-payloads).
 Do not derive ordinary `Debug` together with `debug`, or ordinary `Serialize` together with `serde`.
 
 ## Scalar Value Objects
@@ -133,8 +133,8 @@ the caller's serializer/writer controls final encoded length. See the guide's bu
 
 ## Learn More
 
-See the [English user guide](../doc/user_guide.md), [Chinese user guide](../doc/user_guide.zh_CN.md),
-and [runtime README](../README.md) for budgets, Serde compatibility, snapshots, and disabled policy.
+See the [English user guide](https://github.com/qubit-ltd/rs-redact/blob/main/doc/user_guide.md), [Chinese user guide](https://github.com/qubit-ltd/rs-redact/blob/main/doc/user_guide.zh_CN.md),
+and [runtime README](https://github.com/qubit-ltd/rs-redact/blob/main/README.md) for budgets, Serde compatibility, snapshots, and disabled policy.
 
 ## Testing
 

@@ -162,7 +162,7 @@ impl DiagnosticRedactionBatch {
     ///
     /// # Panics
     ///
-    /// Propagates a panic from `T::redact` after resetting the entire
+    /// Propagates a panic from `Redact::write_redacted` after resetting the entire
     /// unpublished batch; see [panic recovery](Self#panic-recovery).
     #[must_use]
     #[inline(always)]

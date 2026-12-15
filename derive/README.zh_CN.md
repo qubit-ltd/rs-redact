@@ -22,8 +22,8 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ```
 
-此 runtime 版本使用 `qubit-redact-derive` 0.10。直接依赖 `qubit-redact-derive` 的应用应将版本
-要求从 `0.9` 更新为 `0.10`。
+此 runtime 版本使用 `qubit-redact-derive` ^0.11，与工作区共享版本一致。直接依赖
+`qubit-redact-derive` 的应用应使用匹配的 `^0.11` 版本要求。
 
 ## 快速开始
 
@@ -64,7 +64,7 @@ assert!(!output.text().as_str().contains("raw-secret"));
 | `skip` | 启用时省略；disabled 恢复字段。 |
 | `nested` | 委托 `Redact`；结构化输出使用嵌套值生成的视图投影。 |
 | `map` | 支持 key 为 `String`、`&str`、`Cow<str>` 的 `HashMap`/`BTreeMap`，以及外层 `Option`；value 需具备等级能力，放行文本还需 `Debug`。 |
-| `map_key_level = "..."` | 固定每个 key 的等级，value 保持普通输出；键掩码可能碰撞并导致结构化序列化失败。类型约束和错误处理见[敏感 map 键说明](../doc/user_guide.zh_CN.md#敏感-map-键)。 |
+| `map_key_level = "..."` | 固定每个 key 的等级，value 保持普通输出；键掩码可能碰撞并导致结构化序列化失败。类型约束和错误处理见[敏感 map 键说明](https://github.com/qubit-ltd/rs-redact/blob/main/doc/user_guide.zh_CN.md#敏感-map-键)。 |
 | `map_key_level = "...", map_value_level = "..."` | 分别固定 key、value 等级。 |
 | `keyed_by = key` | 按实现 `AsRef<str>` 的兄弟 key 分类，仅用于具名字段；value 需具备等级能力和 `Debug`。 |
 | `json` | 支持 JSON `String`/`str`/`Cow<str>`、已解析 `serde_json::Value`、引用和 `Option`；需要 `json` feature。 |
@@ -89,7 +89,7 @@ derive 生成的 Serde 输出遵循 transparent 类型及 tagged/untagged enum �
 `redact` 属性支持放在容器和字段上，不支持放在 enum variant 上。请把字段行为标注到 variant 内的字段；unit variant 没有可脱敏字段，应移除该属性。
 内部标签变体支持 map/struct、unit、unit struct，以及包装 map/struct 的 newtype 载荷；标量包装仍拒绝。
 表示说明见
-[Serde 表示说明](../doc/user_guide.zh_CN.md#内部标签枚举与-newtype-载荷)。
+[Serde 表示说明](https://github.com/qubit-ltd/rs-redact/blob/main/doc/user_guide.zh_CN.md#内部标签枚举与-newtype-载荷)。
 `debug` 不应与普通 `Debug` 派生同时使用，`serde` 不应与普通 `Serialize` 派生同时使用。
 
 ## 标量值对象
@@ -130,8 +130,8 @@ assert_eq!(Redactor::standard().to_json(&account).expect("account JSON"),
 
 ## 延伸阅读
 
-参见[中文用户手册](../doc/user_guide.zh_CN.md)、[英文用户手册](../doc/user_guide.md)
-与[运行时 README](../README.zh_CN.md)，了解预算、Serde 兼容性、快照和 disabled 行为。
+参见[中文用户手册](https://github.com/qubit-ltd/rs-redact/blob/main/doc/user_guide.zh_CN.md)、[英文用户手册](https://github.com/qubit-ltd/rs-redact/blob/main/doc/user_guide.md)
+与[运行时 README](https://github.com/qubit-ltd/rs-redact/blob/main/README.zh_CN.md)，了解预算、Serde 兼容性、快照和 disabled 行为。
 
 ## 测试
 

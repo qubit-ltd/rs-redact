@@ -1,6 +1,6 @@
 # qubit-redact User Guide
 
-[README](../README.md) · [Chinese guide](user_guide.zh_CN.md) · [derive guide](https://github.com/qubit-ltd/rs-redact/blob/v0.11/derive/README.md) · [API reference](https://docs.rs/qubit-redact/0.11/qubit_redact/)
+[README](../README.md) · [Chinese guide](user_guide.zh_CN.md) · [derive guide](https://github.com/qubit-ltd/rs-redact/blob/main/derive/README.md) · [API reference](https://docs.rs/qubit-redact/0.11/qubit_redact/)
 
 This guide covers **qubit-redact ^0.11** and requires **Rust 1.100.1+**. It is for
 application and library authors: start with business serialization and diagnostic logging,
@@ -297,6 +297,7 @@ fn main() {
 | Field attribute | Meaning / supported values |
 | --- | --- |
 | None | Ordinary `Debug`; with the runtime `serde` feature, the view serializes through its generated redacted projection when fields support Serde. |
+| `unmarked` | Keep ordinary output and prevent automatic recursive `nested` normalization; ordinary output trait requirements still apply. |
 | `level = "low"/"medium"/"high"/"secret"` | Final level for each leaf; primitive scalars, `RedactScalar` and recursive supported containers. |
 | `level = "...", display` | Explicit textual representation of a `Display` value; no `Debug` or ordinary `Serialize` required. |
 | `skip` | Omit while enabled; disabled restores the field. |
@@ -1604,7 +1605,7 @@ be capped separately from logical Serde payload limits.
 
 - [English README](../README.md) · [中文 README](../README.zh_CN.md)
 - [API reference for ^0.11](https://docs.rs/qubit-redact/0.11/qubit_redact/)
-- [derive guide](https://github.com/qubit-ltd/rs-redact/blob/v0.11/derive/README.md) · [中文用户手册](user_guide.zh_CN.md)
+- [derive guide](https://github.com/qubit-ltd/rs-redact/blob/main/derive/README.md) · [中文用户手册](user_guide.zh_CN.md)
 - [Design](design.md) · [中文设计文档](design.zh_CN.md)
 
 To validate a local checkout with the full CI matrix:

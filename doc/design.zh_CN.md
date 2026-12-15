@@ -2,7 +2,7 @@
 
 [English Design](design.md) · [中文用户手册](user_guide.zh_CN.md) · [README](../README.zh_CN.md)
 
-当前 runtime：qubit-redact ^0.11；仓库 derive：qubit-redact-derive 0.10。runtime 要求 derive 0.10 系列；两个包的版本号独立。Rust 1.100.1，默认空 feature。
+当前 runtime 与仓库 derive 均使用工作区共享版本 ^0.11。Rust 1.100.1，默认空 feature。
 
 ## 1. 目标与边界
 
@@ -458,7 +458,7 @@ feature 启用，不再随仅需结构化序列化的 `serde` 消费者一同引
 规范化发布清单时会移除本地路径覆盖，保持先 derive、后 runtime 的发布顺序，且不产生 registry
 依赖环。包回归会构建两个规范化 archive，并让临时 consumer 仅 patch 到解包 archive，运行
 skip、keyed_by 和递归投影回归；这能验证 archive 内容，不代表 registry 解析已验证。先发布
-derive 0.10，再移除 derive patch、针对 registry 重跑 consumer 回归，最后发布 runtime 0.10。
+derive，再移除 derive patch、针对 registry 重跑 consumer 回归，最后发布 runtime。
 `cargo publish --workspace --dry-run --all-features` 也会验证规范化发布包，但不会上传。
 
 ## 10. 验证策略
@@ -467,13 +467,8 @@ derive 0.10，再移除 derive patch、针对 registry 重跑 consumer 回归，
 条目选择及其理由记录在 `.infra/ci/feature-matrix.md` 和 `.infra/ci/feature-matrix.zh_CN.md`。
 该矩阵是精选集合，不是 feature 笛卡尔积：保留 derive 包和
 `serde_json/arbitrary_precision` 专项检查、边界构建，以及
-覆盖独立 feature 交互的定向测试。评审或修改矩阵项前应先阅读该说明；执行器在读取矩阵
-的位置也提示了这一点。CI 会将项目 hook 和矩阵检查作为独立任务执行；Python 标准库校验器
-检查矩阵配置结构以及 manifest feature、workspace package 引用是否有效，但不判断某个 feature 组合是否
-合理或完整。新增条目的独有 `cfg`、API 或行为覆盖须记录在 feature-matrix 设计中。配置校验
-只检查结构和引用，仍需 CI 实际成功执行每个配置项。
-文档示例按真实依赖设置 feature gate。
-项目 CI hook 还会运行 hook 接线测试、发布包检查器及其测试、文档示例校验，以及 fuzz crate 测试。
+覆盖独立 feature 交互的定向测试。项目 CI hook 使用 Python 标准库校验器验证矩阵结构，以及 manifest feature 和 workspace package 引用；它不会判断某个 feature 组合是否合理或完整。评审或修改矩阵项前应先阅读 feature-matrix 设计；新增条目时，应记录其独有的 `cfg`、API 或行为覆盖。配置校验只检查语法和引用，CI 仍需成功执行每项检查。
+文档门禁遵循示例所需的 feature 依赖。
 
 下游负向编译测试读取 Cargo JSON compiler message。只有在 fixture 源码具有 primary span、
 且匹配预期 API 或 trait 的 rustc error 才算预期拒绝；指定错误码时还必须精确匹配。
