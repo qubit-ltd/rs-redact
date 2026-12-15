@@ -15,6 +15,7 @@ use std::fmt;
 use qubit_redact::Redact;
 use qubit_redact::RedactionCompletion;
 use qubit_redact::RedactionPolicy;
+use qubit_redact::RedactionReason;
 use qubit_redact::RedactionWriter;
 use qubit_redact::Redactor;
 use qubit_redact::Sensitivity;
@@ -221,4 +222,161 @@ fn test_domain_json_fields_fail_closed_for_invalid_and_input_limited_values() {
 
     assert_eq!(output.summary().completion(), RedactionCompletion::Truncated);
     assert!(!output.text().as_str().contains("raw-secret"));
+}
+
+/// Variant prefixes are emitted only after structural admission succeeds.
+#[test]
+fn test_variant_prefix_waits_for_admission() {
+    struct Variant;
+
+    impl Redact for Variant {
+        fn write_redacted(&self, writer: &mut RedactionWriter<'_>) {
+            writer.variant("Enum", "Case", |fields| {
+                fields.unredacted("value", || "visible");
+            });
+        }
+    }
+
+    for policy in [
+        RedactionPolicy::builder()
+            .limits(|limits| {
+                limits.max_depth(0);
+            })
+            .expect("limits")
+            .build()
+            .expect("policy"),
+        RedactionPolicy::builder()
+            .limits(|limits| {
+                limits.max_nodes(0);
+            })
+            .expect("limits")
+            .build()
+            .expect("policy"),
+    ] {
+        let output = Redactor::new(policy).redact_text(&Variant);
+        assert!(!output.text().as_str().contains("Enum::"));
+        assert!(!output.summary().reasons().contains(RedactionReason::OutputLimitReached));
+    }
+
+    for maximum in 0..13 {
+        let policy = RedactionPolicy::builder()
+            .limits(|limits| {
+                limits.max_output_bytes(maximum);
+            })
+            .expect("limits")
+            .build()
+            .expect("policy");
+        let output = Redactor::new(policy).redact_text(&Variant);
+        assert!(!output.text().as_str().contains("Enum::"), "budget {maximum}");
+        assert!(
+            output.summary().reasons().contains(RedactionReason::OutputLimitReached),
+            "budget {maximum}"
+        );
+    }
+}
+
+/// JSON output exhaustion closes its domain frame and enclosing transactions.
+#[test]
+fn test_domain_json_output_limit_closes_following_access() {
+    use std::cell::Cell;
+
+    struct JsonThenField<'a>(&'a Cell<usize>);
+    impl Redact for JsonThenField<'_> {
+        fn write_redacted(&self, writer: &mut RedactionWriter<'_>) {
+            writer.record("JsonThenField", |fields| {
+                fields.json("payload", r#"{"secret":"long-value"}"#);
+                fields.unredacted("later", || {
+                    self.0.set(self.0.get() + 1);
+                    "later-value"
+                });
+            });
+        }
+    }
+
+    struct InvalidJsonThenField<'a>(&'a Cell<usize>);
+    impl Redact for InvalidJsonThenField<'_> {
+        fn write_redacted(&self, writer: &mut RedactionWriter<'_>) {
+            writer.record("InvalidJsonThenField", |fields| {
+                fields.json("payload", "{invalid-json");
+                fields.unredacted("later", || {
+                    self.0.set(self.0.get() + 1);
+                    "later-value"
+                });
+            });
+        }
+    }
+
+    struct Visited<'a>(&'a Cell<usize>);
+    impl Redact for Visited<'_> {
+        fn write_redacted(&self, writer: &mut RedactionWriter<'_>) {
+            self.0.set(self.0.get() + 1);
+            writer.literal("visited");
+        }
+    }
+
+    let mut direct_exercised = false;
+    let mut invalid_exercised = false;
+    let mut composer_exercised = false;
+    let mut batch_exercised = false;
+    for maximum in 12..48 {
+        let policy = RedactionPolicy::builder()
+            .limits(|limits| {
+                limits.max_output_bytes(maximum);
+            })
+            .expect("limits")
+            .build()
+            .expect("policy");
+
+        let later_calls = Cell::new(0);
+        let output = Redactor::new(policy.clone()).redact_text(&JsonThenField(&later_calls));
+        if output.summary().reasons().contains(RedactionReason::OutputLimitReached) {
+            assert_eq!(later_calls.get(), 0, "domain field, budget {maximum}");
+            assert!(!output.text().as_str().contains("later-value"));
+            direct_exercised = true;
+        }
+
+        let invalid_calls = Cell::new(0);
+        let invalid = Redactor::new(policy.clone()).redact_text(&InvalidJsonThenField(&invalid_calls));
+        if invalid.summary().reasons().contains(RedactionReason::OutputLimitReached) {
+            assert_eq!(invalid_calls.get(), 0, "invalid JSON field, budget {maximum}");
+            invalid_exercised = true;
+        }
+
+        let composer_calls = Cell::new(0);
+        let composer_output = Redactor::new(policy.clone())
+            .text_composer()
+            .value(&JsonThenField(&Cell::new(0)))
+            .field("after", &CountedDisplay(&composer_calls))
+            .finish();
+        if composer_output
+            .summary()
+            .reasons()
+            .contains(RedactionReason::OutputLimitReached)
+        {
+            assert_eq!(composer_calls.get(), 0, "composer field, budget {maximum}");
+            composer_exercised = true;
+        }
+
+        let batch_calls = Cell::new(0);
+        let mut batch = Redactor::new(policy).diagnostic_batch();
+        let _first = batch.redact_value(&JsonThenField(&Cell::new(0)));
+        let _second = batch.redact_value(&Visited(&batch_calls));
+        let batch_output = batch.finish();
+        if batch_output.summary().reasons().contains(RedactionReason::OutputLimitReached) {
+            assert_eq!(batch_calls.get(), 0, "batch record, budget {maximum}");
+            batch_exercised = true;
+        }
+    }
+    assert!(direct_exercised, "a bounded JSON render must hit output exhaustion");
+    assert!(invalid_exercised, "an invalid JSON render must close after output exhaustion");
+    assert!(composer_exercised, "composer transaction must close after JSON exhaustion");
+    assert!(batch_exercised, "batch transaction must close after JSON exhaustion");
+}
+
+struct CountedDisplay<'a>(&'a std::cell::Cell<usize>);
+impl fmt::Display for CountedDisplay<'_> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        self.0.set(self.0.get() + 1);
+        formatter.write_str("counted")
+    }
 }

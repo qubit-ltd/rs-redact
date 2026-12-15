@@ -57,6 +57,29 @@ pub trait RedactJsonSerialize {
         S: Serializer;
 }
 
+#[cfg(feature = "json")]
+fn json_resource_reason(resource: Option<&qubit_budget::json::JsonResource>) -> RedactionReason {
+    use qubit_budget::json::JsonResource;
+
+    match resource {
+        Some(JsonResource::Depth) => RedactionReason::DepthLimitReached,
+        Some(JsonResource::Nodes | JsonResource::SequenceItems | JsonResource::MapEntries) => {
+            RedactionReason::TraversalLimitReached
+        }
+        Some(
+            JsonResource::InputBytes
+            | JsonResource::NormalizedInputBytes
+            | JsonResource::KeyBytes
+            | JsonResource::StringBytes
+            | JsonResource::NumberBytes
+            | JsonResource::PayloadBytes,
+        ) => RedactionReason::InputLimitReached,
+        Some(JsonResource::OutputBytes) => RedactionReason::OutputLimitReached,
+        Some(_) => RedactionReason::InputLimitReached,
+        None => RedactionReason::InvalidJson,
+    }
+}
+
 /// Parses and redacts one JSON text value for Serde publication.
 ///
 /// # Errors
@@ -129,28 +152,9 @@ where
     let value = match JsonDecoder::with_limits(limits).decode_unique_str::<DuplicateKeyRejectingJsonValue>(text) {
         Ok(value) => value,
         Err(error) => {
-            use qubit_budget::json::JsonResource;
-            match error.budget_error().map(|budget| budget.resource()) {
-                Some(JsonResource::Depth) => {
-                    super::redact_serialize_scope::record_reason(RedactionReason::DepthLimitReached)
-                }
-                Some(JsonResource::Nodes | JsonResource::SequenceItems | JsonResource::MapEntries) => {
-                    super::redact_serialize_scope::record_reason(RedactionReason::TraversalLimitReached)
-                }
-                Some(
-                    JsonResource::InputBytes
-                    | JsonResource::NormalizedInputBytes
-                    | JsonResource::KeyBytes
-                    | JsonResource::StringBytes
-                    | JsonResource::NumberBytes
-                    | JsonResource::PayloadBytes,
-                ) => super::redact_serialize_scope::record_reason(RedactionReason::InputLimitReached),
-                Some(JsonResource::OutputBytes) => {
-                    super::redact_serialize_scope::record_reason(RedactionReason::OutputLimitReached)
-                }
-                Some(_) => super::redact_serialize_scope::record_reason(RedactionReason::InputLimitReached),
-                None => super::redact_serialize_scope::record_reason(RedactionReason::InvalidJson),
-            }
+            super::redact_serialize_scope::record_reason(json_resource_reason(
+                error.budget_error().map(|budget| budget.resource()),
+            ));
             let replacement = masked();
             return super::redact_serialize_scope::serialize_payload(serializer, replacement);
         }
@@ -467,15 +471,15 @@ impl RedactJsonSerialize for Value {
         S: Serializer,
     {
         #[cfg(feature = "json")]
-        if !policy.is_disabled()
-            && JsonTreeBudgetTracker::new(policy.limits().json_limits())
-                .account(self)
-                .is_err()
-        {
-            return super::redact_serialize_scope::serialize_payload(
-                serializer,
-                policy.masking().mask_opaque(crate::Sensitivity::Secret),
-            );
+        if !policy.is_disabled() {
+            if let Err(error) = JsonTreeBudgetTracker::new(policy.limits().json_limits()).account(self) {
+                let reason = json_resource_reason(Some(error.resource()));
+                super::redact_serialize_scope::record_reason(reason);
+                return super::redact_serialize_scope::serialize_payload(
+                    serializer,
+                    policy.masking().mask_opaque(crate::Sensitivity::Secret),
+                );
+            }
         }
         crate::formats::json::serialize_redacted_value(self, serializer, policy)
     }
