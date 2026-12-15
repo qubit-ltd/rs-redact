@@ -45,6 +45,7 @@ pub(crate) fn inspect_url(session: &mut InspectionSession, input: &str) {
         return;
     }
     if session.policy().is_disabled() {
+        let _ = super::admission::admit_url_structure(session, input);
         return;
     }
     let Ok(url) = Url::parse(input) else {

@@ -34,11 +34,10 @@ pub(crate) fn inspect_uri(session: &mut InspectionSession, input: &str) {
     if !session.admit_input(input.len()) {
         return;
     }
-    if session.policy().is_disabled() {
-        let _ = session.admit_format_node(1);
+    if !admit_uri_structure(session, input) {
         return;
     }
-    if !admit_uri_structure(session, input) {
+    if session.policy().is_disabled() {
         return;
     }
     let Ok(parsed) = Uri::<&str>::parse(input) else {
