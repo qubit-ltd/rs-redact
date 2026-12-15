@@ -1,12 +1,11 @@
 [package]
 name = "qubit-redact-derive"
 version.workspace = true
-edition = "2024"
-rust-version = "1.94"
+edition.workspace = true
+rust-version.workspace = true
 authors = ["Haixing Hu <starfish.hu@gmail.com>"]
 license = "Apache-2.0"
 repository = "https://github.com/qubit-ltd/rs-redact"
-homepage = "https://github.com/qubit-ltd/rs-redact"
 documentation = "https://docs.rs/qubit-redact-derive"
 readme = "README.md"
 description = "Derive macros for qubit-redact domain-object formatting"
@@ -35,4 +34,4 @@ syn = { version = "^3.0", features = ["visit-mut"] }
 [dev-dependencies]
 # Local doctests use the workspace runtime. Omitting a version keeps this
 # development-only edge out of published manifests and avoids a publish cycle.
-qubit-redact = { default-features = false, path = "..", version = "^0.11" }
+qubit-redact = { default-features = false, path = ".." }

@@ -1,13 +1,12 @@
 [package]
 name = "qubit-redact"
 version.workspace = true
-edition = "2024"
-rust-version = "1.100.1"
+edition.workspace = true
+rust-version.workspace = true
 authors = ["Haixing Hu <starfish.hu@gmail.com>"]
 license = "Apache-2.0"
 repository = "https://github.com/qubit-ltd/rs-redact"
 description = "Rule-driven redaction for fields, diagnostics, HTTP data, and Rust domain objects"
-homepage = "https://github.com/qubit-ltd/rs-redact"
 documentation = "https://docs.rs/qubit-redact"
 readme = "README.md"
 keywords = ["redact", "mask", "privacy", "logging", "qubit"]
@@ -36,9 +35,9 @@ rust-version = "1.100.1"
 [workspace.dependencies]
 qubit-redact-derive = { version = "^0.11", path = "derive" }
 
-[workspace.metadata.rs-infra.path-dependencies."../rs-atomic"]
-git = "https://github.com/qubit-ltd/rs-atomic.git"
-branch = "main"
+[workspace.metadata.rs-infra.path-dependencies."../rs-json"]
+git = "https://github.com/qubit-ltd/rs-json.git"
+branch = "dev-starfish"
 
 [package.metadata.docs.rs]
 all-features = true
@@ -70,9 +69,9 @@ serde = { version = "^1.0", optional = true }
 serde_json = { version = "^1.0", optional = true }
 url = { version = "^2.5", optional = true }
 
-qubit-budget = "^0.10"
-qubit-json = { version = "^0.13", optional = true }
-qubit-atomic = { version = "0.19.0", path = "../rs-atomic" }
+qubit-budget = { version = "^0.11" }
+qubit-json = { version = "^0.14", path = "../rs-json", optional = true }
+qubit-atomic = { version = "^0.19" }
 qubit-redact-derive = { workspace = true, optional = true }
 
 [dev-dependencies]
