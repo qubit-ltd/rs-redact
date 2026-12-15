@@ -128,8 +128,8 @@ pub(in crate::formats::http) fn append_pair_bounded(output: &mut String, key: &s
 ///
 /// # Returns
 ///
-/// `true` when the complete component fits, otherwise `false` after filling
-/// the remaining budget with a safe truncation sentinel.
+/// `true` when the complete component fits, otherwise `false` after retaining
+/// the largest valid UTF-8 prefix that fits.
 fn append_encoded_bounded(output: &mut String, value: &[u8], limit: usize) -> bool {
     for piece in byte_serialize(value) {
         if !append_bounded_piece(output, piece, limit) {
@@ -139,7 +139,7 @@ fn append_encoded_bounded(output: &mut String, value: &[u8], limit: usize) -> bo
     true
 }
 
-/// Appends one URL-encoded piece or records one-byte budget overflow.
+/// Appends one URL-encoded piece or its largest valid UTF-8 prefix that fits.
 ///
 /// # Parameters
 ///
@@ -149,13 +149,19 @@ fn append_encoded_bounded(output: &mut String, value: &[u8], limit: usize) -> bo
 ///
 /// # Returns
 ///
-/// `true` when `piece` fits completely, otherwise `false`.
+/// `true` when `piece` fits completely, otherwise `false` after retaining its
+/// largest valid UTF-8 prefix that fits.
 fn append_bounded_piece(output: &mut String, piece: &str, limit: usize) -> bool {
-    if piece.len() <= limit.saturating_sub(output.len()) {
+    let remaining = limit.saturating_sub(output.len());
+    if piece.len() <= remaining {
         output.push_str(piece);
         return true;
     }
-    output.extend(std::iter::repeat_n('x', limit.saturating_sub(output.len())));
+    let mut end = piece.len().min(remaining);
+    while !piece.is_char_boundary(end) {
+        end -= 1;
+    }
+    output.push_str(&piece[..end]);
     false
 }
 
