@@ -44,6 +44,9 @@ pub(crate) fn inspect_url(session: &mut InspectionSession, input: &str) {
     if !session.admit_input(input.len()) || !session.admit_format_node(1) {
         return;
     }
+    if session.policy().is_disabled() {
+        return;
+    }
     let Ok(url) = Url::parse(input) else {
         session.fail_inspection(RedactionReason::InvalidUri);
         return;
@@ -101,6 +104,10 @@ pub(crate) fn inspect_body(
     if !admit_body_input(session, capture, content_type.map(|value| value.as_bytes().len())) {
         return;
     }
+    if session.policy().is_disabled() {
+        let _ = session.admit_format_node(1);
+        return;
+    }
     let content_type = match content_type {
         Some(value) => match value.to_str() {
             Ok(value) => Some(value),
@@ -131,6 +138,10 @@ pub(crate) fn inspect_body_with_content_type_text(
     if !admit_body_input(session, capture, content_type.map(str::len)) {
         return;
     }
+    if session.policy().is_disabled() {
+        let _ = session.admit_format_node(1);
+        return;
+    }
     inspect_admitted_body(session, capture, content_type);
 }
 
@@ -144,6 +155,10 @@ pub(crate) fn inspect_body_with_content_type_text(
 /// * `content_type` - Admitted Content-Type text, or `None` to infer JSON from
 ///   body bytes.
 fn inspect_admitted_body(session: &mut InspectionSession, capture: BodyCapture<'_>, content_type: Option<&str>) {
+    if session.policy().is_disabled() {
+        let _ = session.admit_format_node(1);
+        return;
+    }
     if capture.is_source_truncated() {
         if !session.admit_format_node(1) {
             return;

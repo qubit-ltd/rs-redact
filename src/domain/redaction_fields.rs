@@ -372,6 +372,13 @@ impl<'writer, 'session> RedactionFields<'writer, 'session> {
             return self;
         }
         if self.writer.session.policy().is_disabled() {
+            if !self.writer.session.admit_input(value.len()) {
+                if !self.writer.session.is_inspection() {
+                    self.write_prefix(name);
+                    self.writer.truncate_without_output_limit();
+                }
+                return self;
+            }
             return self.write_admitted_unredacted(name, || value);
         }
         self.write_prefix(name);
