@@ -66,6 +66,9 @@ impl fmt::Write for BoundedMaskWriter {
     ///
     /// This bounded in-memory writer does not return a formatting error.
     fn write_str(&mut self, value: &str) -> fmt::Result {
+        if self.truncated {
+            return Ok(());
+        }
         let remaining = self.max_bytes.saturating_sub(self.output.len());
         let mut end = value.len().min(remaining);
         while !value.is_char_boundary(end) {
@@ -82,6 +85,7 @@ mod tests {
     use std::fmt::Write;
 
     use super::BoundedMaskWriter;
+    use crate::policy::masking::MaskPolicy;
 
     #[test]
     fn test_writer_keeps_only_complete_utf8_prefixes_across_writes() {
@@ -91,7 +95,31 @@ mod tests {
         writer.write_str("z").expect("the bounded writer must never fail");
 
         let (output, truncated) = writer.finish();
-        assert_eq!(output, "甲z");
+        assert_eq!(output, "甲");
+        assert!(truncated);
+    }
+
+    #[test]
+    fn test_writer_does_not_splice_edges_after_multibyte_replacement_truncation() {
+        let mut writer = BoundedMaskWriter::new(4);
+        let policy = MaskPolicy::preserve_edges(1, 1, "雪", 2);
+
+        policy.write_masked("abcde", &mut writer).expect("the bounded writer must never fail");
+
+        let (output, truncated) = writer.finish();
+        assert_eq!(output, "a雪");
+        assert!(truncated);
+    }
+
+    #[test]
+    fn test_writer_does_not_splice_suffix_after_multibyte_replacement_truncation() {
+        let mut writer = BoundedMaskWriter::new(5);
+        let policy = MaskPolicy::preserve_suffix(1, "雪", 1);
+
+        policy.write_masked("甲乙", &mut writer).expect("the bounded writer must never fail");
+
+        let (output, truncated) = writer.finish();
+        assert_eq!(output, "雪");
         assert!(truncated);
     }
 

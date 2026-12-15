@@ -9,9 +9,22 @@
 
 use http::HeaderValue;
 use qubit_redact::Redactor;
+use qubit_redact::RedactionPolicy;
 use qubit_redact::formats::http::BodyCapture;
 
 use crate::http::support::redaction::redact_body;
+
+fn output_limited_redactor(max_output_bytes: usize) -> Redactor {
+    let policy = RedactionPolicy::standard()
+        .to_builder()
+        .limits(|limits| {
+            limits.max_output_bytes(max_output_bytes);
+        })
+        .expect("valid output limit")
+        .build()
+        .expect("valid policy");
+    Redactor::new(policy)
+}
 
 /// Verifies form values are classified from their field names.
 #[test]
@@ -56,4 +69,27 @@ fn test_invalid_form_component_remains_fail_closed() {
             .contains(qubit_redact::RedactionReason::InvalidForm)
     );
     assert!(!output.text().as_str().contains("raw-secret"));
+}
+
+/// Keeps only source-derived URL-encoded bytes before the truncation marker.
+#[test]
+fn test_http_url_query_truncation_has_no_sentinel_padding() {
+    let output = output_limited_redactor(32).redact_http_url("https://e.test/?a=雪雪");
+    let text = output.text().as_str();
+
+    assert_eq!(text, "https://e.test/?a=%E9<truncated>");
+    assert!(!text.contains('x'), "sentinel padding leaked: {text}");
+}
+
+/// Keeps only source-derived form bytes when a UTF-8 component exceeds budget.
+#[test]
+fn test_http_form_body_truncation_has_no_sentinel_padding() {
+    let output = output_limited_redactor(18).redact_http_body_with_content_type_text(
+        BodyCapture::complete("a=雪雪".as_bytes()),
+        Some("application/x-www-form-urlencoded"),
+    );
+    let text = output.text().as_str();
+
+    assert_eq!(text, "a=%E9%9<truncated>");
+    assert!(!text.contains('x'), "sentinel padding leaked: {text}");
 }
