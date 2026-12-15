@@ -288,9 +288,7 @@ impl<'session> RedactionWriter<'session> {
     where
         F: for<'writer> FnOnce(&mut RedactionFields<'writer, 'session>),
     {
-        self.write_fragment(enum_name);
-        self.write_fragment("::");
-        self.write_field_structure(variant_name, " { ", " }", configure);
+        self.write_variant_structure(enum_name, variant_name, configure);
     }
 
     /// Returns whether the active frame can accept another fragment.
@@ -350,6 +348,13 @@ impl<'session> RedactionWriter<'session> {
                 let allowance = self.session.remaining_output_bytes().min(self.remaining_output_bytes());
                 let output = crate::formats::json::invalid_json_output(self.session.policy(), allowance);
                 self.session.record_rendered_provenance(&output);
+                if output.output_closed() {
+                    self.truncate_for_output_limit();
+                    return;
+                }
+                if output.completion() != crate::RedactionCompletion::Complete {
+                    self.truncate_without_output_limit();
+                }
                 self.write_debug(output.text());
                 return;
             }
@@ -360,10 +365,14 @@ impl<'session> RedactionWriter<'session> {
         };
         let allowance = self.session.remaining_output_bytes().min(self.remaining_output_bytes());
         let output = crate::formats::json::redact_json_value_with_limit(self.session.policy(), &admitted, allowance);
+        self.session.record_rendered_provenance(&output);
+        if output.output_closed() {
+            self.truncate_for_output_limit();
+            return;
+        }
         if output.completion() != crate::RedactionCompletion::Complete {
             self.truncate_without_output_limit();
         }
-        self.session.record_rendered_provenance(&output);
         self.write_debug(output.text());
     }
 
@@ -385,10 +394,14 @@ impl<'session> RedactionWriter<'session> {
         }
         let allowance = self.session.remaining_output_bytes().min(self.remaining_output_bytes());
         let output = crate::formats::json::redact_json_value_with_limit(self.session.policy(), value, allowance);
+        self.session.record_rendered_provenance(&output);
+        if output.output_closed() {
+            self.truncate_for_output_limit();
+            return;
+        }
         if output.completion() != crate::RedactionCompletion::Complete {
             self.truncate_without_output_limit();
         }
-        self.session.record_rendered_provenance(&output);
         self.write_fragment(output.text());
     }
 
@@ -606,6 +619,53 @@ impl<'session> RedactionWriter<'session> {
         F: for<'writer> FnOnce(&mut RedactionItems<'writer, 'session>),
     {
         self.write_item_structure("", "(", ")", configure);
+    }
+
+    fn write_variant_structure<F>(
+        &mut self,
+        enum_name: &'static str,
+        variant_name: &'static str,
+        configure: F,
+    ) where
+        F: for<'writer> FnOnce(&mut RedactionFields<'writer, 'session>),
+    {
+        if !self.session.begin_domain_value() {
+            self.truncate_without_output_limit();
+            return;
+        }
+        let escaped_len = |text: &str| {
+            text.chars()
+                .map(|character| {
+                    if crate::output::log_escape::is_log_unsafe_character(character) {
+                        character.escape_debug().map(char::len_utf8).sum()
+                    } else {
+                        character.len_utf8()
+                    }
+                })
+                .sum::<usize>()
+        };
+        let prefix_bytes = escaped_len(enum_name) + 2 + escaped_len(variant_name) + 3;
+        if prefix_bytes > self.remaining_output_bytes() {
+            self.truncate_for_output_limit();
+            self.session.leave_domain_value();
+            return;
+        }
+        self.write_fragment(enum_name);
+        self.write_fragment("::");
+        self.write_fragment(variant_name);
+        self.write_fragment(" { ");
+        if self.can_write() {
+            let mut fields = RedactionFields {
+                writer: self,
+                named: true,
+            };
+            configure(&mut fields);
+        }
+        if !self.session.domain_frame_is_truncated() {
+            self.trim_trailing_separator();
+            self.write_fragment(" }");
+        }
+        self.session.leave_domain_value();
     }
 
     /// Writes one bounded structured frame and accounts for its domain node

@@ -10,6 +10,7 @@
 use qubit_redact::MaskPolicy;
 use qubit_redact::Redact;
 use qubit_redact::RedactionPolicy;
+use qubit_redact::RedactionReason;
 use qubit_redact::Redactor;
 use qubit_redact::Sensitivity;
 use qubit_redact::domain::internal::RedactedSerializeRef;
@@ -62,6 +63,18 @@ fn test_json_special_limits_apply_to_parsed_fields() {
         let redactor = Redactor::new(policy.clone());
         let value: Value = serde_json::from_str(raw).expect("valid source JSON");
         let source = Parsed { data: value.clone() };
+        let status = redactor.to_json_with_status(&source).expect("JSON view serializes");
+        let expected_reason = match case {
+            1 => RedactionReason::DepthLimitReached,
+            2 | 6 => RedactionReason::TraversalLimitReached,
+            _ => RedactionReason::InputLimitReached,
+        };
+        assert!(!status.is_complete(), "case {case}");
+        assert!(
+            status.reasons().contains(expected_reason),
+            "case {case}: {:?}",
+            status.reasons()
+        );
         let encoded = redactor.to_json(&source).expect("JSON view serializes");
         let viewed = serde_json::to_value(redactor.redact_view(&source)).expect("view serializes");
         assert_eq!(
