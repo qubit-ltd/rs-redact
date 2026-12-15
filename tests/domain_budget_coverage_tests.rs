@@ -337,7 +337,11 @@ fn test_domain_json_output_limit_closes_following_access() {
 
         let invalid_calls = Cell::new(0);
         let invalid = Redactor::new(policy.clone()).redact_text(&InvalidJsonThenField(&invalid_calls));
-        if invalid.summary().reasons().contains(RedactionReason::OutputLimitReached) {
+        if invalid
+            .summary()
+            .reasons()
+            .contains(RedactionReason::OutputLimitReached)
+        {
             assert_eq!(invalid_calls.get(), 0, "invalid JSON field, budget {maximum}");
             invalid_exercised = true;
         }
@@ -362,14 +366,24 @@ fn test_domain_json_output_limit_closes_following_access() {
         let _first = batch.redact_value(&JsonThenField(&Cell::new(0)));
         let _second = batch.redact_value(&Visited(&batch_calls));
         let batch_output = batch.finish();
-        if batch_output.summary().reasons().contains(RedactionReason::OutputLimitReached) {
+        if batch_output
+            .summary()
+            .reasons()
+            .contains(RedactionReason::OutputLimitReached)
+        {
             assert_eq!(batch_calls.get(), 0, "batch record, budget {maximum}");
             batch_exercised = true;
         }
     }
     assert!(direct_exercised, "a bounded JSON render must hit output exhaustion");
-    assert!(invalid_exercised, "an invalid JSON render must close after output exhaustion");
-    assert!(composer_exercised, "composer transaction must close after JSON exhaustion");
+    assert!(
+        invalid_exercised,
+        "an invalid JSON render must close after output exhaustion"
+    );
+    assert!(
+        composer_exercised,
+        "composer transaction must close after JSON exhaustion"
+    );
     assert!(batch_exercised, "batch transaction must close after JSON exhaustion");
 }
 

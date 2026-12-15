@@ -8,8 +8,8 @@
 //! Tests for URL-encoded form redaction.
 
 use http::HeaderValue;
-use qubit_redact::Redactor;
 use qubit_redact::RedactionPolicy;
+use qubit_redact::Redactor;
 use qubit_redact::formats::http::BodyCapture;
 
 use crate::http::support::redaction::redact_body;

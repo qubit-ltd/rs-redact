@@ -249,7 +249,12 @@ fn assert_disabled_json_input_limit(value: &str, domain_value: &dyn Redact) {
     let output = Redactor::new(disabled_input_policy(value.len() - 1)).redact_text(domain_value);
     assert!(!output.text().as_str().contains("raw-secret"));
     assert!(output.text().as_str().contains("payload"));
-    assert!(output.summary().reasons().contains(qubit_redact::RedactionReason::InputLimitReached));
+    assert!(
+        output
+            .summary()
+            .reasons()
+            .contains(qubit_redact::RedactionReason::InputLimitReached)
+    );
     assert_eq!(output.summary().completion(), RedactionCompletion::Truncated);
     assert_eq!(output.summary().usage().presented_input_bytes(), value.len());
     assert_eq!(output.summary().usage().inspected_input_bytes(), 0);
@@ -257,7 +262,11 @@ fn assert_disabled_json_input_limit(value: &str, domain_value: &dyn Redact) {
     let error = Redactor::new(disabled_input_policy(value.len() - 1))
         .inspect(domain_value)
         .expect_err("oversized JSON field must make inspection inconclusive");
-    assert!(error.reasons().contains(qubit_redact::RedactionReason::InputLimitReached));
+    assert!(
+        error
+            .reasons()
+            .contains(qubit_redact::RedactionReason::InputLimitReached)
+    );
     assert_eq!(error.usage().presented_input_bytes(), value.len());
     assert_eq!(error.usage().inspected_input_bytes(), 0);
 }
@@ -361,12 +370,12 @@ fn test_disabled_http_inspection_short_circuits_after_admission() {
 
     let malformed_content_type = HeaderValue::from_bytes(b"\xff").expect("opaque header is accepted");
     let body = BodyCapture::complete(b"not JSON %ZZ");
-    assert!(redactor
-        .inspect_http_body(body, Some(&malformed_content_type))
-        .is_ok());
-    assert!(redactor
-        .inspect_http_body_with_content_type_text(body, Some("multipart/form-data"))
-        .is_ok());
+    assert!(redactor.inspect_http_body(body, Some(&malformed_content_type)).is_ok());
+    assert!(
+        redactor
+            .inspect_http_body_with_content_type_text(body, Some("multipart/form-data"))
+            .is_ok()
+    );
 
     let body_limit = disabled_input_policy(body.captured_len() - 1);
     let error = Redactor::new(body_limit)

@@ -104,7 +104,9 @@ mod tests {
         let mut writer = BoundedMaskWriter::new(4);
         let policy = MaskPolicy::preserve_edges(1, 1, "雪", 2);
 
-        policy.write_masked("abcde", &mut writer).expect("the bounded writer must never fail");
+        policy
+            .write_masked("abcde", &mut writer)
+            .expect("the bounded writer must never fail");
 
         let (output, truncated) = writer.finish();
         assert_eq!(output, "a雪");
@@ -116,7 +118,9 @@ mod tests {
         let mut writer = BoundedMaskWriter::new(5);
         let policy = MaskPolicy::preserve_suffix(1, "雪", 1);
 
-        policy.write_masked("甲乙", &mut writer).expect("the bounded writer must never fail");
+        policy
+            .write_masked("甲乙", &mut writer)
+            .expect("the bounded writer must never fail");
 
         let (output, truncated) = writer.finish();
         assert_eq!(output, "雪");

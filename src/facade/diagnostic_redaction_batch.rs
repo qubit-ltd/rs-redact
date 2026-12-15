@@ -162,8 +162,8 @@ impl DiagnosticRedactionBatch {
     ///
     /// # Panics
     ///
-    /// Propagates a panic from `Redact::write_redacted` after resetting the entire
-    /// unpublished batch; see [panic recovery](Self#panic-recovery).
+    /// Propagates a panic from `Redact::write_redacted` after resetting the
+    /// entire unpublished batch; see [panic recovery](Self#panic-recovery).
     #[must_use]
     #[inline(always)]
     pub fn redact_value<T>(&mut self, value: &T) -> DiagnosticRedactionHandle

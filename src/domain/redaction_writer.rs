@@ -621,12 +621,19 @@ impl<'session> RedactionWriter<'session> {
         self.write_item_structure("", "(", ")", configure);
     }
 
-    fn write_variant_structure<F>(
-        &mut self,
-        enum_name: &'static str,
-        variant_name: &'static str,
-        configure: F,
-    ) where
+    /// Writes an enum variant name and its configured fields within the budget.
+    ///
+    /// # Type Parameters
+    ///
+    /// - `F`: Callback that configures the variant's redacted fields.
+    ///
+    /// # Parameters
+    ///
+    /// - `enum_name`: Name of the enum containing the variant.
+    /// - `variant_name`: Name of the variant being written.
+    /// - `configure`: One-shot callback that writes through the borrowed scope.
+    fn write_variant_structure<F>(&mut self, enum_name: &'static str, variant_name: &'static str, configure: F)
+    where
         F: for<'writer> FnOnce(&mut RedactionFields<'writer, 'session>),
     {
         if !self.session.begin_domain_value() {

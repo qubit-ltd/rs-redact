@@ -57,6 +57,15 @@ pub trait RedactJsonSerialize {
         S: Serializer;
 }
 
+/// Maps a JSON resource limit failure to its public redaction reason.
+///
+/// # Parameters
+///
+/// - `resource`: Resource whose configured limit was reached, if known.
+///
+/// # Returns
+///
+/// The public reason corresponding to the failed resource limit.
 #[cfg(feature = "json")]
 fn json_resource_reason(resource: Option<&qubit_budget::json::JsonResource>) -> RedactionReason {
     use qubit_budget::json::JsonResource;
@@ -471,15 +480,15 @@ impl RedactJsonSerialize for Value {
         S: Serializer,
     {
         #[cfg(feature = "json")]
-        if !policy.is_disabled() {
-            if let Err(error) = JsonTreeBudgetTracker::new(policy.limits().json_limits()).account(self) {
-                let reason = json_resource_reason(Some(error.resource()));
-                super::redact_serialize_scope::record_reason(reason);
-                return super::redact_serialize_scope::serialize_payload(
-                    serializer,
-                    policy.masking().mask_opaque(crate::Sensitivity::Secret),
-                );
-            }
+        if !policy.is_disabled()
+            && let Err(error) = JsonTreeBudgetTracker::new(policy.limits().json_limits()).account(self)
+        {
+            let reason = json_resource_reason(Some(error.resource()));
+            super::redact_serialize_scope::record_reason(reason);
+            return super::redact_serialize_scope::serialize_payload(
+                serializer,
+                policy.masking().mask_opaque(crate::Sensitivity::Secret),
+            );
         }
         crate::formats::json::serialize_redacted_value(self, serializer, policy)
     }
