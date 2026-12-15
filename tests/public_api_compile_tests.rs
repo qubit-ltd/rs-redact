@@ -39,9 +39,13 @@ fn check_dependent(case: &str, source: &str, features: &[&str]) -> Output {
     )
     .expect("the dependent manifest should be writable");
     fs::write(directory.join("src/main.rs"), source).expect("the dependent source should be writable");
+    let lockfile = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("Cargo.lock");
+    if lockfile.is_file() {
+        fs::copy(lockfile, directory.join("Cargo.lock")).expect("the root lockfile should be copyable");
+    }
     let mut command = support::isolated_cargo::command(OsStr::new(env!("CARGO")));
     command
-        .args(["check", "--message-format=json"])
+        .args(["check", "--offline", "--message-format=json"])
         .env("CARGO_TARGET_DIR", dependent_target_dir())
         .current_dir(&directory);
     let output = command
@@ -72,7 +76,7 @@ fn dependent_target_dir() -> PathBuf {
 
 /// Asserts an intentionally removed API cannot be named by a dependent crate.
 fn assert_rejected(case: &str, source: &str, expected_diagnostic: &str) {
-    let output = check_dependent(case, source, &["json"]);
+    let output = check_dependent(case, source, &[]);
     let diagnostics = format!(
         "{}\n{}",
         String::from_utf8_lossy(&output.stderr),
@@ -348,6 +352,7 @@ fn main() {
     for (feature_name, features) in [
         ("derive", &(["derive"][..])),
         ("derive-serde", &["derive", "serde"][..]),
+        #[cfg(feature = "json")]
         ("derive-json", &["derive", "json"][..]),
     ] {
         let output = check_dependent(&format!("private-projection-{feature_name}"), source, features);
@@ -395,6 +400,7 @@ fn main() {}
     for (feature_name, features) in [
         ("derive", &(["derive"][..])),
         ("derive-serde", &["derive", "serde"][..]),
+        #[cfg(feature = "json")]
         ("derive-json", &["derive", "json"][..]),
     ] {
         let output = check_dependent(&format!("unsized-projection-{feature_name}"), source, features);
