@@ -67,6 +67,15 @@ if [[ "$bootstrap_update" == false && ( -n "${RS_INFRA_SHARED_ROOT:-}" || -n "${
     [[ -n "${RS_INFRA_TOOLS_BIN:-}" && -f "$RS_INFRA_TOOLS_BIN" && -x "$RS_INFRA_TOOLS_BIN" ]] || { echo "error: RS_INFRA_TOOLS_BIN must be an executable file: ${RS_INFRA_TOOLS_BIN-<unset>}" >&2; exit 2; }
 fi
 
+select_manager_toolchain() {
+    local toolchain
+    manager_toolchain_env=()
+    if [[ -f "$shared_root/rust-toolchain.toml" ]]; then
+        toolchain=$(cd "$shared_root" && env -u RUSTUP_TOOLCHAIN rustup show active-toolchain)
+        manager_toolchain_env+=(-u RUSTC -u CARGO_BUILD_RUSTC "RUSTUP_TOOLCHAIN=${toolchain%% *}")
+    fi
+}
+
 manager_bin=
 if [[ "$bootstrap_update" == false && -n "${RS_INFRA_SHARED_ROOT:-}" && -x "${RS_INFRA_TOOLS_BIN:-}" ]]; then
     shared_root=$RS_INFRA_SHARED_ROOT
@@ -180,13 +189,16 @@ else
         echo "error: cached rs-infra-tools checkout does not match $manager_revision" >&2; exit 1;
     }
     if [[ "$bootstrap_update" == false ]]; then
-        manager_bin="$cache_root/tools/rs-infra-tools/$manager_revision/$(rustc -vV | awk '/^host:/ { print $2 }')/$(rustc --version | tr ' /' '__')/bin/rs-infra-tools"
+        select_manager_toolchain
+        manager_host=$(env "${manager_toolchain_env[@]}" rustc -vV | awk '/^host:/ { print $2 }')
+        manager_version=$(env "${manager_toolchain_env[@]}" rustc --version | tr ' /' '__')
+        manager_bin="$cache_root/tools/rs-infra-tools/$manager_revision/$manager_host/$manager_version/bin/rs-infra-tools"
     fi
     if [[ "$bootstrap_update" == false && ! -x "$manager_bin" ]]; then
         mkdir -p "$(dirname "$manager_bin")"
-        manager_target_dir=${CARGO_TARGET_DIR:-"$cache_root/build/manager/$manager_revision/$(rustc -vV | awk '/^host:/ { print $2 }')/$(rustc --version | tr ' /' '__')"}
-        infra_retry "fetch rs-infra-tools dependencies" env CARGO_TARGET_DIR="$manager_target_dir" cargo fetch --locked --manifest-path "$shared_root/Cargo.toml"
-        env CARGO_TARGET_DIR="$manager_target_dir" cargo build --release --locked --offline --manifest-path "$shared_root/Cargo.toml" \
+        manager_target_dir=${CARGO_TARGET_DIR:-"$cache_root/build/manager/$manager_revision/$manager_host/$manager_version"}
+        infra_retry "fetch rs-infra-tools dependencies" env "${manager_toolchain_env[@]}" CARGO_TARGET_DIR="$manager_target_dir" cargo fetch --locked --manifest-path "$shared_root/Cargo.toml"
+        env "${manager_toolchain_env[@]}" CARGO_TARGET_DIR="$manager_target_dir" cargo build --release --locked --offline --manifest-path "$shared_root/Cargo.toml" \
             --package qubit-infra-tools --bin rs-infra-tools
         mkdir -p "$(dirname "$manager_bin")"
         cp "$manager_target_dir/release/rs-infra-tools" "$manager_bin.tmp"
@@ -201,92 +213,11 @@ export RS_INFRA_SHARED_ROOT="$shared_root"
 export RS_INFRA_TOOLS_BIN="$manager_bin"
 export RS_INFRA_CACHE_DIR="$cache_home"
 
-pin_rs_atomic_revision() {
-    local atomic_root="$project_root/../rs-atomic"
-    local expected_revision=2cc8150f019ba8827ece1d88327a8aa46af84f12
-    local actual_root actual_origin expected_origin actual_status actual_revision
-
-    [[ -d "$atomic_root" ]] || {
-        echo "error: rs-atomic checkout is missing at $atomic_root" >&2
-        return 1
-    }
-    actual_root=$(git -C "$atomic_root" rev-parse --show-toplevel 2>&1) || {
-        echo "error: rs-atomic path is not a Git checkout: $atomic_root ($actual_root)" >&2
-        return 1
-    }
-    actual_root=$(cd "$actual_root" && pwd -P) || return 1
-    atomic_root=$(cd "$atomic_root" && pwd -P) || return 1
-    [[ "$actual_root" == "$atomic_root" ]] || {
-        echo "error: rs-atomic path is not the checkout root: $atomic_root (Git root: $actual_root)" >&2
-        return 1
-    }
-
-    actual_origin=$(git -C "$atomic_root" remote get-url origin 2>&1) || {
-        echo "error: cannot read rs-atomic origin at $atomic_root: $actual_origin" >&2
-        return 1
-    }
-    expected_origin=https://github.com/qubit-ltd/rs-atomic.git
-    case "$actual_origin" in
-        https://github.com/qubit-ltd/rs-atomic|https://github.com/qubit-ltd/rs-atomic.git|\
-        git@github.com:qubit-ltd/rs-atomic|git@github.com:qubit-ltd/rs-atomic.git|\
-        ssh://git@github.com/qubit-ltd/rs-atomic|ssh://git@github.com/qubit-ltd/rs-atomic.git)
-            ;;
-        *)
-            echo "error: unexpected rs-atomic origin at $atomic_root: $actual_origin (expected $expected_origin)" >&2
-            return 1
-            ;;
-    esac
-
-    actual_status=$(git -C "$atomic_root" status --porcelain --untracked-files=all 2>&1) || {
-        echo "error: cannot inspect rs-atomic working tree at $atomic_root: $actual_status" >&2
-        return 1
-    }
-    [[ -z "$actual_status" ]] || {
-        echo "error: refusing to change dirty rs-atomic checkout at $atomic_root:" >&2
-        printf '%s\n' "$actual_status" >&2
-        return 1
-    }
-
-    if ! git -C "$atomic_root" cat-file -e "$expected_revision^{commit}" 2>/dev/null; then
-        git -C "$atomic_root" fetch --no-tags origin "$expected_revision" || {
-            echo "error: unable to fetch rs-atomic revision $expected_revision" >&2
-            return 1
-        }
-    fi
-    actual_revision=$(git -C "$atomic_root" rev-parse --verify HEAD^{commit} 2>&1) || {
-        echo "error: cannot read rs-atomic HEAD at $atomic_root: $actual_revision" >&2
-        return 1
-    }
-    if [[ "$actual_revision" != "$expected_revision" ]]; then
-        git -C "$atomic_root" checkout --detach "$expected_revision" || {
-            echo "error: unable to detach rs-atomic at $expected_revision" >&2
-            return 1
-        }
-    fi
-    actual_revision=$(git -C "$atomic_root" rev-parse --verify HEAD^{commit}) || return 1
-    [[ "$actual_revision" == "$expected_revision" ]] || {
-        echo "error: rs-atomic HEAD mismatch: actual $actual_revision; expected $expected_revision" >&2
-        return 1
-    }
-    [[ -z "$(git -C "$atomic_root" branch --show-current)" ]] || {
-        echo "error: rs-atomic checkout is not detached at $expected_revision" >&2
-        return 1
-    }
-    actual_status=$(git -C "$atomic_root" status --porcelain --untracked-files=all) || return 1
-    [[ -z "$actual_status" ]] || {
-        echo "error: rs-atomic checkout became dirty while pinning $expected_revision:" >&2
-        printf '%s\n' "$actual_status" >&2
-        return 1
-    }
-    echo "Pinned rs-atomic at $expected_revision ($atomic_root)"
-}
-
 prepare_dependencies() {
     local helper="$shared_root/.infra/lib/prepare-local-path-dependencies.sh"
     if [[ -x "$helper" ]]; then
         "$helper"
     fi
-    pin_rs_atomic_revision
 }
 
 run_latest() {
@@ -682,9 +613,11 @@ case "$entrypoint" in
                 --configs-only) prewarm_args=(prewarm --project "$project_root") ;;
             esac
         done
+        select_manager_toolchain
         manager_target_dir=${CARGO_TARGET_DIR:-"$cache_root/build/bootstrap-update/$manager_revision"}
         if env -u RUSTC -u RUSTC_WRAPPER -u RUSTC_WORKSPACE_WRAPPER -u RUSTUP_TOOLCHAIN \
-            -u RUSTFLAGS -u CARGO_ENCODED_RUSTFLAGS -u RUSTDOC CARGO_TARGET_DIR="$manager_target_dir" cargo run --locked \
+            -u RUSTFLAGS -u CARGO_ENCODED_RUSTFLAGS -u RUSTDOC "${manager_toolchain_env[@]}" \
+            CARGO_TARGET_DIR="$manager_target_dir" cargo run --locked \
             --manifest-path "$shared_root/Cargo.toml" \
             --package qubit-infra-tools --bin rs-infra-tools -- "${prewarm_args[@]}"; then
             :
@@ -741,8 +674,7 @@ case "$entrypoint" in
         exec "$shared_root/.infra/lib/infra-tool.sh" "$@"
         ;;
     .infra/bin/prepare-local-path-dependencies.sh)
-        "$shared_root/.infra/lib/prepare-local-path-dependencies.sh" "$@"
-        pin_rs_atomic_revision
+        exec "$shared_root/.infra/lib/prepare-local-path-dependencies.sh" "$@"
         ;;
     .infra/bin/style-check.sh)
         prepare_dependencies
