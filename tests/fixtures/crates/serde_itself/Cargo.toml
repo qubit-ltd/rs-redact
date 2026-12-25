@@ -7,7 +7,7 @@ publish = false
 
 [dependencies]
 serde_impl = { package = "serde", version = "1" }
-qubit-redact = { features = ["serde"], version = "^0.12" }
+qubit-redact = { features = ["serde"], path = "../../../.." }
 qubit-redact-derive = { version = "^0.12" }
 
 [patch.crates-io]

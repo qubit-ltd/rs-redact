@@ -6,7 +6,7 @@ publish = false
 [workspace]
 
 [dependencies]
-qubit-redact = { default-features = false, version = "^0.12" }
+qubit-redact = { default-features = false, path = "../../../.." }
 qubit-redact-derive = { version = "^0.12" }
 serde = "1"
 
