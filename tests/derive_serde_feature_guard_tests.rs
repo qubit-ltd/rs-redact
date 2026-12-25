@@ -20,7 +20,7 @@ fn test_serde_feature_guard_is_single_and_targeted() {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let manifest = manifest_dir.join("tests/fixtures/crates/serde_disabled/Cargo.toml");
     let cargo = env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
-    let output = support::isolated_cargo::command(&cargo)
+    let output = support::isolated_cargo::fixture_command(&cargo, &["qubit-redact", "qubit-redact-derive"])
         .args(["check", "--locked", "--manifest-path"])
         .arg(&manifest)
         .output()

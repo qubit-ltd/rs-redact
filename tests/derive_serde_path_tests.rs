@@ -25,7 +25,7 @@ fn test_serde_path_resolves_itself() {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let manifest = manifest_dir.join("tests/fixtures/crates/serde_itself/Cargo.toml");
     let cargo = env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
-    let output = support::isolated_cargo::command(&cargo)
+    let output = support::isolated_cargo::fixture_command(&cargo, &["qubit-redact", "qubit-redact-derive"])
         .args(["check", "--locked", "--manifest-path"])
         .arg(&manifest)
         .output()

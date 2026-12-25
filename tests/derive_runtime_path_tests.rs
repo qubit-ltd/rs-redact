@@ -25,7 +25,7 @@ fn test_runtime_path_reports_missing_dependency() {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let manifest = manifest_dir.join("tests/fixtures/crates/runtime_missing/Cargo.toml");
     let cargo = env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
-    let output = support::isolated_cargo::command(&cargo)
+    let output = support::isolated_cargo::fixture_command(&cargo, &["qubit-redact-derive"])
         .args(["check", "--locked", "--manifest-path"])
         .arg(&manifest)
         .output()
@@ -48,7 +48,7 @@ fn test_runtime_path_resolves_itself() {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let manifest = manifest_dir.join("tests/fixtures/crates/runtime_itself/Cargo.toml");
     let cargo = env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
-    let output = support::isolated_cargo::command(&cargo)
+    let output = support::isolated_cargo::fixture_command(&cargo, &["qubit-redact-derive"])
         .args(["check", "--locked", "--manifest-path"])
         .arg(&manifest)
         .output()
@@ -69,7 +69,7 @@ fn test_runtime_path_itself_expands_and_runs() {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let manifest = manifest_dir.join("tests/fixtures/crates/runtime_itself_success/Cargo.toml");
     let cargo = env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
-    let output = support::isolated_cargo::command(&cargo)
+    let output = support::isolated_cargo::fixture_command(&cargo, &["qubit-redact", "qubit-redact-derive"])
         .args(["run", "--locked", "--manifest-path"])
         .arg(manifest)
         .output()

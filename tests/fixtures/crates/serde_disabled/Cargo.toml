@@ -1,14 +1,11 @@
 [package]
 name = "qubit-redact-serde-disabled-fixture"
-version = "0.0.0"
 edition = "2024"
 publish = false
 
 [workspace]
 
 [dependencies]
-qubit-redact = { version = "^0.11", path = "../../../../",
-    default-features = false,
-}
-qubit-redact-derive = { version = "^0.11", path = "../../../../derive" }
+qubit-redact = { default-features = false, version = "^0.12" }
+qubit-redact-derive = { version = "^0.12" }
 serde = "1"

@@ -1,10 +1,9 @@
 [package]
 name = "qubit-redact-runtime-missing-fixture"
-version = "0.0.0"
 edition = "2024"
 publish = false
 
 [workspace]
 
 [dependencies]
-qubit-redact-derive = { version = "^0.11", path = "../../../../derive" }
+qubit-redact-derive = { version = "^0.12" }

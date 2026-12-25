@@ -1,8 +1,8 @@
 # qubit-redact User Guide
 
-[README](../README.md) · [Chinese guide](user_guide.zh_CN.md) · [derive guide](https://github.com/qubit-ltd/rs-redact/blob/main/derive/README.md) · [API reference](https://docs.rs/qubit-redact/0.11/qubit_redact/)
+[README](../README.md) · [Chinese guide](user_guide.zh_CN.md) · [derive guide](https://github.com/qubit-ltd/rs-redact/blob/main/derive/README.md) · [API reference](https://docs.rs/qubit-redact/0.12/qubit_redact/)
 
-This guide covers **qubit-redact ^0.11** and requires **Rust 1.100.1+**. It is for
+This guide covers **qubit-redact ^0.12** and requires **Rust 1.100.1+**. It is for
 application and library authors: start with business serialization and diagnostic logging,
 then configure domain types, input formats, and budgets. Every Rust block is a complete
 program you can place in `src/main.rs` of a test app.
@@ -32,7 +32,7 @@ program you can place in `src/main.rs` of a test app.
 
 ## Purpose and Audience
 
-For application and library authors using qubit-redact ^0.11. Start with business serialization
+For application and library authors using qubit-redact ^0.12. Start with business serialization
 and diagnostic logging, then configure domain types, input formats, and budgets.
 
 ## Conceptual Model
@@ -50,7 +50,7 @@ This dependency configuration supports every example in this section.
 <!-- redact-example: kind=cargo features=derive,serde,json -->
 ```toml
 [dependencies]
-qubit-redact = { version = "^0.11", features = ["derive", "serde", "json"] }
+qubit-redact = { version = "^0.12", features = ["derive", "serde", "json"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ```
@@ -64,7 +64,7 @@ required. Save the program below as `src/main.rs` and run `cargo run`.
 <!-- redact-example: kind=cargo features=none -->
 ```toml
 [dependencies]
-qubit-redact = "^0.11"
+qubit-redact = "^0.12"
 ```
 
 <!-- redact-example: kind=run features=none -->
@@ -1604,7 +1604,7 @@ be capped separately from logical Serde payload limits.
 ## Further Reading
 
 - [English README](../README.md) · [中文 README](../README.zh_CN.md)
-- [API reference for ^0.11](https://docs.rs/qubit-redact/0.11/qubit_redact/)
+- [API reference for ^0.12](https://docs.rs/qubit-redact/0.12/qubit_redact/)
 - [derive guide](https://github.com/qubit-ltd/rs-redact/blob/main/derive/README.md) · [中文用户手册](user_guide.zh_CN.md)
 - [Design](design.md) · [中文设计文档](design.zh_CN.md)
 

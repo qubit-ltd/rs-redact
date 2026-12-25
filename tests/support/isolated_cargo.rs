@@ -9,7 +9,11 @@
 
 use std::env;
 use std::ffi::OsStr;
+use std::path::Path;
 use std::process::Command;
+
+use super::manifest::toml_path;
+
 /// Builds a Cargo command without inheriting the parent coverage wrapper.
 ///
 /// Isolated fixture artifacts are not report inputs for the parent
@@ -42,6 +46,22 @@ pub fn command(program: &OsStr) -> Command {
         ] {
             command.env_remove(variable);
         }
+    }
+    command
+}
+
+/// Patches the specified fixture dependencies to the current checkout.
+#[allow(dead_code)]
+pub fn fixture_command(program: &OsStr, packages: &[&str]) -> Command {
+    let project = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut command = command(program);
+    for package in packages {
+        let source = match *package {
+            "qubit-redact" => project.to_path_buf(),
+            "qubit-redact-derive" => project.join("derive"),
+            _ => panic!("unknown fixture dependency: {package}"),
+        };
+        command.arg("--config").arg(format!("patch.crates-io.{package}.path={}", toml_path(&source)));
     }
     command
 }

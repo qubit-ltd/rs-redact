@@ -17,13 +17,13 @@ Prefer the runtime re-export; a separate derive dependency is unnecessary:
 <!-- redact-example: kind=cargo features=derive,serde,json -->
 ```toml
 [dependencies]
-qubit-redact = { version = "^0.11", features = ["derive", "serde", "json"] }
+qubit-redact = { version = "^0.12", features = ["derive", "serde", "json"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ```
 
-This runtime release uses `qubit-redact-derive` ^0.11, using the workspace-shared version. Applications that depend on
-`qubit-redact-derive` directly should use the matching `^0.11` requirement.
+This runtime release uses `qubit-redact-derive` ^0.12, using the workspace-shared version. Applications that depend on
+`qubit-redact-derive` directly should use the matching `^0.12` requirement.
 
 ## Quick Start
 

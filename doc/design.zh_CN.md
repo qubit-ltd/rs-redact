@@ -2,7 +2,7 @@
 
 [English Design](design.md) · [中文用户手册](user_guide.zh_CN.md) · [README](../README.zh_CN.md)
 
-当前 runtime 与仓库 derive 均使用工作区共享版本 ^0.11。Rust 1.100.1，默认空 feature。
+当前 runtime 与仓库 derive 均使用工作区共享版本 0.12.0。Rust 1.100.1，默认空 feature。
 
 ## 1. 目标与边界
 
@@ -453,13 +453,9 @@ feature 启用，不再随仅需结构化序列化的 `serde` 消费者一同引
 引入的独立 `max_serde_payload_bytes` 预算；`max_output_bytes` 限制最终文本和 `to_json()`
 编码。文本失败标记与原因按真实准入及输出拒绝生成。
 
-开发期间，runtime 和 derive 包通过同仓库路径依赖相连，并保留现有版本约束供发布清单使用。
-根包、derive doctest、fuzz 和 consumer fixture 因而都绑定到当前检出的候选源码。Cargo
-规范化发布清单时会移除本地路径覆盖，保持先 derive、后 runtime 的发布顺序，且不产生 registry
-依赖环。包回归会构建两个规范化 archive，并让临时 consumer 仅 patch 到解包 archive，运行
-skip、keyed_by 和递归投影回归；这能验证 archive 内容，不代表 registry 解析已验证。先发布
-derive，再移除 derive patch、针对 registry 重跑 consumer 回归，最后发布 runtime。
-`cargo publish --workspace --dry-run --all-features` 也会验证规范化发布包，但不会上传。
+runtime 和 derive 清单从 crates.io 解析依赖。独立编译夹具在测试启动时，将 runtime 或
+derive 依赖覆盖到当前检出目录的绝对路径。`.infra/ci/run-source-tests.py` 用同样的方式运行
+fuzz 目标和独立文档示例，文档示例可在本地通过该脚本的 `doc-test` 命令运行。
 
 ## 10. 验证策略
 

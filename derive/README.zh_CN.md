@@ -17,13 +17,13 @@
 <!-- redact-example: kind=cargo features=derive,serde,json -->
 ```toml
 [dependencies]
-qubit-redact = { version = "^0.11", features = ["derive", "serde", "json"] }
+qubit-redact = { version = "^0.12", features = ["derive", "serde", "json"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ```
 
-此 runtime 版本使用 `qubit-redact-derive` ^0.11，与工作区共享版本一致。直接依赖
-`qubit-redact-derive` 的应用应使用匹配的 `^0.11` 版本要求。
+此 runtime 版本使用 `qubit-redact-derive` ^0.12，与工作区共享版本一致。直接依赖
+`qubit-redact-derive` 的应用应使用匹配的 `^0.12` 版本要求。
 
 ## 快速开始
 

@@ -1,10 +1,9 @@
 [package]
 name = "redact-keyword-dependency-fixture"
-version = "0.0.0"
 edition = "2024"
 publish = false
 
 [workspace]
 
 [dependencies]
-type = { package = "qubit-redact", version = "^0.11", path = "../../../../", default-features = false, features = ["derive"] }
+type = { package = "qubit-redact", default-features = false, features = ["derive"], version = "^0.12" }
