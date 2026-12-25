@@ -691,15 +691,6 @@ dependencies = [
 
 [[package]]
 name = "qubit-budget"
-version = "0.10.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "219068feb6a5d20d85a3d286d98b2b65ef9eb2cc892e105fbf3ae53b126a1861"
-dependencies = [
- "thiserror",
-]
-
-[[package]]
-name = "qubit-budget"
 version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7efa8e41a87d66d7f107ab2f1b3447e9143dd6ae71766a3d6f5d2e379b1b9cae"
@@ -722,21 +713,12 @@ version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "90971f7f70f6a2eb4288067dc1acbbc72d7081360f07c3cfe99db85c687d6124"
 dependencies = [
- "qubit-budget 0.11.0",
+ "qubit-budget",
  "qubit-io",
  "serde",
  "serde_json",
  "stacker",
  "thiserror",
-]
-
-[[package]]
-name = "qubit-redact"
-version = "0.11.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ee3f546a5a6957a1b729c89148eb1927550691b8843685db6e906f97012fca53"
-dependencies = [
- "qubit-budget 0.10.6",
 ]
 
 [[package]]
@@ -751,9 +733,9 @@ dependencies = [
  "indexmap",
  "proptest",
  "qubit-atomic",
- "qubit-budget 0.11.0",
+ "qubit-budget",
  "qubit-json",
- "qubit-redact-derive 0.11.1",
+ "qubit-redact-derive",
  "serde",
  "serde_json",
  "serde_test",
@@ -764,23 +746,11 @@ dependencies = [
 
 [[package]]
 name = "qubit-redact-derive"
-version = "0.11.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e6bcbc4a3ac93263546382a9b31e19a17ec02073d935f7603843b474f073e0df"
-dependencies = [
- "proc-macro-crate",
- "proc-macro2",
- "quote",
- "syn 3.0.10",
-]
-
-[[package]]
-name = "qubit-redact-derive"
 version = "0.12.0"
 dependencies = [
  "proc-macro-crate",
  "proc-macro2",
- "qubit-redact 0.11.2",
+ "qubit-redact",
  "quote",
  "syn 3.0.10",
 ]
