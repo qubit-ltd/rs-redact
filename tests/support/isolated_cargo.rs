@@ -61,7 +61,9 @@ pub fn fixture_command(program: &OsStr, packages: &[&str]) -> Command {
             "qubit-redact-derive" => project.join("derive"),
             _ => panic!("unknown fixture dependency: {package}"),
         };
-        command.arg("--config").arg(format!("patch.crates-io.{package}.path={}", toml_path(&source)));
+        command
+            .arg("--config")
+            .arg(format!("patch.crates-io.{package}.path={}", toml_path(&source)));
     }
     command
 }

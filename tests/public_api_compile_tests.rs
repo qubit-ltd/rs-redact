@@ -297,7 +297,11 @@ fn main() {}
 /// Scalar derives reject containers regardless of the optional BigDecimal leaf.
 #[test]
 fn test_scalar_derive_rejects_collection_fields() {
-    for features in [&["derive"][..], &["derive", "bigdecimal"][..]] {
+    for features in [
+        &["derive"][..],
+        #[cfg(feature = "bigdecimal")]
+        &["derive", "bigdecimal"][..],
+    ] {
         let accepted = check_dependent(
             "scalar-positive",
             concat!(
