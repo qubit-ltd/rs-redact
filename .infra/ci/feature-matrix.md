@@ -29,8 +29,8 @@ These features represent separately selectable capabilities or optional dependen
 | `http-uri` | `http`, `uri` (and implied `json`, `serde`) | test | Covers joint HTTP/URI formatting and policy paths. |
 | `json-arbitrary-precision` | `derive`, `http`, `serde_json/arbitrary_precision` | test | Preserves the targeted arbitrary-precision JSON behavior check. |
 | `all-root` | All workspace features | check, test, doc, clippy | Detects integration failures that appear only when capabilities are enabled together. |
-| `documented-examples` | `tests/fixtures/documented_examples` (all features) | doc-test | Compiles and runs documented examples as consumer-crate tests. |
-| `fuzz-harnesses` | `fuzz` (no default features) | test | Builds and tests the selected fuzz harnesses on Linux. |
+
+The separate GitHub fuzz job runs the harness tests and smoke checks against the current checkout using `.infra/ci/run-source-tests.py`.
 
 ## Why the matrix is smaller than the feature space
 

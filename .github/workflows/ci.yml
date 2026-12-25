@@ -19,9 +19,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Prepare local path dependencies
-        run: ./.infra/bin/prepare-local-path-dependencies.sh
-        shell: bash
       - uses: dtolnay/rust-toolchain@1.100.1
         with:
           targets: wasm32-unknown-unknown
@@ -31,16 +28,32 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Prepare local path dependencies
-        run: ./.infra/bin/prepare-local-path-dependencies.sh
-        shell: bash
       - uses: dtolnay/rust-toolchain@1.100.1
       - name: Test Windows OS strings
         run: cargo test --locked -p qubit-redact --no-default-features --test windows_os_string_tests
       - name: Test portable process allocation bounds
         run: cargo test --locked -p qubit-redact --no-default-features --test process_output_allocation_tests
       - name: Test Windows command input fixtures
-        run: cargo test --locked --manifest-path fuzz/Cargo.toml --bin command_inputs
+        run: python .infra/ci/run-source-tests.py fuzz-test command_inputs
+  fuzz:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@1.100.1
+      - name: Test fuzz harnesses
+        run: python3 .infra/ci/run-source-tests.py fuzz-test command_inputs multipart_body direct_inputs consumer_views json_text structured_serde
+      - name: Install fuzz tools
+        run: |
+          cargo install cargo-fuzz --version 0.13.2 --locked
+          ./.infra/bin/rust-toolchain.sh install --field nightly_toolchain
+      - name: Run fuzz smoke tests
+        run: python3 .infra/ci/run-source-tests.py fuzz-smoke "$RUSTUP_TOOLCHAIN"
+      - name: Upload fuzz crash artifacts
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: fuzz-artifacts-${{ github.sha }}
+          path: fuzz/artifacts
   rust-ci:
     permissions:
       contents: read
