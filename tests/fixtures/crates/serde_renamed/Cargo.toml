@@ -9,3 +9,7 @@ publish = false
 qubit-redact = { features = ["serde"], version = "^0.12" }
 qubit-redact-derive = { version = "^0.12" }
 serialization = { package = "serde", version = "1" }
+
+[patch.crates-io]
+qubit-redact = { path = "../../../.." }
+qubit-redact-derive = { path = "../../../../derive" }

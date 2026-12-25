@@ -8,3 +8,7 @@ publish = false
 [dependencies]
 qubit-redact-derive = { version = "^0.12" }
 runtime = { package = "qubit-redact", default-features = false, version = "^0.12" }
+
+[patch.crates-io]
+qubit-redact = { path = "../../../.." }
+qubit-redact-derive = { path = "../../../../derive" }

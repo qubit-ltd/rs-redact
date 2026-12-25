@@ -11,14 +11,11 @@ import tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
 FUZZ = ROOT / "fuzz"
-ROOT_TOML = json.dumps(str(ROOT), ensure_ascii=False)
-RUNTIME_PATCH = f"patch.crates-io.qubit-redact.path={ROOT_TOML}"
 
 
 def cargo_test(manifest, *args):
     subprocess.run(
-        ["cargo", "test", "--locked", "--manifest-path", manifest,
-         "--config", RUNTIME_PATCH, *args],
+        ["cargo", "test", "--locked", "--manifest-path", manifest, *args],
         cwd=ROOT,
         check=True,
     )
@@ -26,10 +23,11 @@ def cargo_test(manifest, *args):
 
 def fuzz_smoke(toolchain):
     manifest = (FUZZ / "Cargo.toml").read_text(encoding="utf-8")
-    targets = tomllib.loads(manifest)["bin"]
-    # Retain each source file's location so its relative Rust modules still resolve.
-    for target in targets:
-        source = target["path"]
+    config = tomllib.loads(manifest)
+    targets = config["bin"]
+    runtime = config["patch"]["crates-io"]["qubit-redact"]["path"]
+    # Keep local paths valid when Cargo loads the copied manifest.
+    for source in [runtime, *(target["path"] for target in targets)]:
         manifest = manifest.replace(
             f"path = {json.dumps(source)}",
             f"path = {json.dumps(str(FUZZ / source), ensure_ascii=False)}",
@@ -37,8 +35,7 @@ def fuzz_smoke(toolchain):
     with tempfile.TemporaryDirectory(prefix="rs-redact-fuzz-") as directory:
         project = Path(directory)
         (project / "Cargo.toml").write_text(
-            f"{manifest}\n[package.metadata]\ncargo-fuzz = true\n\n"
-            f"[patch.crates-io]\nqubit-redact = {{ path = {ROOT_TOML} }}\n",
+            f"{manifest}\n[package.metadata]\ncargo-fuzz = true\n",
             encoding="utf-8",
         )
         shutil.copyfile(FUZZ / "Cargo.lock", project / "Cargo.lock")

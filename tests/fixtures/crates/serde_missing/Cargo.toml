@@ -8,3 +8,7 @@ publish = false
 [dependencies]
 qubit-redact = { features = ["serde"], version = "^0.12" }
 qubit-redact-derive = { version = "^0.12" }
+
+[patch.crates-io]
+qubit-redact = { path = "../../../.." }
+qubit-redact-derive = { path = "../../../../derive" }
