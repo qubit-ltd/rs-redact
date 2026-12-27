@@ -27,3 +27,13 @@ jobs:
     uses: qubit-ltd/rs-infra-ci/.github/workflows/github-ci.yml@main
     with:
       feature-matrix-prefetch: true
+      verify-os: '["ubuntu-latest", "windows-latest"]'
+      verify-extra-script: |
+        if [[ "$RUNNER_OS" == Windows ]]; then
+          cargo test --locked -p qubit-redact --no-default-features --test windows_os_string_tests --test process_output_allocation_tests
+          python .infra/ci/run-source-tests.py fuzz-test command_inputs
+        else
+          rustup target add --toolchain "$RUSTUP_TOOLCHAIN" wasm32-unknown-unknown
+          cargo check --locked -p qubit-redact --lib --no-default-features --target wasm32-unknown-unknown
+          python3 .infra/ci/run-source-tests.py fuzz-test command_inputs multipart_body direct_inputs consumer_views json_text structured_serde
+        fi

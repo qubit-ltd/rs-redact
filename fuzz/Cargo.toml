@@ -3,6 +3,9 @@ name = "qubit-redact-fuzz"
 publish = false
 edition = "2024"
 
+[package.metadata]
+cargo-fuzz = true
+
 [workspace]
 
 [dependencies]
