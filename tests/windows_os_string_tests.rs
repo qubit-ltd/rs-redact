@@ -264,6 +264,6 @@ fn test_windows_os_string_input_budget_uses_encoded_byte_length() {
         .build()
         .expect("valid policy");
     let short = Redactor::new(short_policy).redact_argv([ArgvItem::plain(&value)]);
-    assert!(short.summary().usage().inspected_input_bytes() <= input_bytes - 1);
+    assert!(short.summary().usage().inspected_input_bytes() < input_bytes);
     assert!(short.summary().reasons().contains(RedactionReason::InputLimitReached));
 }
