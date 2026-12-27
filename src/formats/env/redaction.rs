@@ -237,18 +237,15 @@ fn append_log_safe_bounded(value: &str, output: &mut String, maximum: usize) -> 
     true
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 mod tests {
-    #[cfg(unix)]
     use std::ffi::OsString;
-    #[cfg(unix)]
     use std::os::unix::ffi::OsStringExt;
 
     use super::redact_os_pair_bounded_with_policy;
     use crate::RedactionPolicy;
 
     /// Covers enabled and disabled handling of non-UTF-8 environment values.
-    #[cfg(unix)]
     #[test]
     fn test_environment_rendering_handles_non_utf8_pairs_by_policy() {
         let name = OsString::from_vec(vec![b'N', 0xff]);
