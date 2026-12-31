@@ -6,7 +6,7 @@ publish = false
 [workspace]
 
 [dependencies]
-type = { package = "qubit-redact", default-features = false, features = ["derive"], path = "../../../.." }
+type = { package = "qubit-redact", default-features = false, features = ["derive"], path = "../../../.."}
 
 [patch.crates-io]
 qubit-redact = { path = "../../../.." }

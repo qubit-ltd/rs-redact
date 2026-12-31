@@ -2,7 +2,7 @@
 
 [English Design](design.md) · [中文用户手册](user_guide.zh_CN.md) · [README](../README.zh_CN.md)
 
-当前 runtime 与仓库 derive 均使用工作区共享版本 0.12.0。Rust 1.100.1，默认空 feature。
+当前 runtime 与仓库 derive 均使用工作区共享版本 0.13.0。Rust 1.100.1，默认空 feature。
 
 ## 1. 目标与边界
 

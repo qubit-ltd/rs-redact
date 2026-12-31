@@ -2,7 +2,7 @@
 
 [中文设计文档](design.zh_CN.md) · [User Guide](user_guide.md) · [README](../README.md)
 
-The runtime and workspace derive use the shared workspace version 0.12.0. Rust 1.100.1, empty default features.
+The runtime and workspace derive use the shared workspace version 0.13.0. Rust 1.100.1, empty default features.
 
 ## 1. Goals and boundaries
 

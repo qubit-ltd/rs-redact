@@ -6,8 +6,8 @@ publish = false
 [workspace]
 
 [dependencies]
-qubit-redact = { default-features = false, path = "../../../.." }
-qubit-redact-derive = { version = "^0.12" }
+qubit-redact = { default-features = false, path = "../../../.."}
+qubit-redact-derive = { version = "^0.13", path = "../../../../derive" }
 serde = "1"
 
 [patch.crates-io]

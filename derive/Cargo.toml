@@ -32,4 +32,4 @@ quote = "^1.0"
 syn = { version = "^3.0", features = ["visit-mut"] }
 
 [dev-dependencies]
-qubit-redact = { default-features = false, path = ".." }
+qubit-redact = { default-features = false, path = ".."}
